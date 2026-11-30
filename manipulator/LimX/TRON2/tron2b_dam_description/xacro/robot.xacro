@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<robot name="tron2b_dam" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="isaac" default="false"/>
+  <xacro:arg name="enable_wheel_joints" default="$(arg isaac)"/>
+
+  <xacro:include filename="$(find tron2b_dach_description)/xacro/components/body.xacro"/>
+  <xacro:include filename="$(find tron2b_dach_description)/xacro/components/head.xacro"/>
+  <xacro:include filename="$(find tron2b_dach_description)/xacro/components/arm.xacro"/>
+  <xacro:include filename="$(find tron2b_dach_description)/xacro/components/gripper.xacro"/>
+  <xacro:include filename="components/ranger_air.xacro"/>
+  <xacro:include filename="components/lift.xacro"/>
+
+  <xacro:Tron2BDamRangerAir enable_wheel_joints="$(arg enable_wheel_joints)"/>
+  <xacro:Tron2BDamLift upper_link="base_link"/>
+  <xacro:Tron2BDachBody isaac="$(arg isaac)" include_dach_base="false"/>
+
+  <link name="arm_base"/>
+  <joint name="arm_base_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="arm_base"/>
+  </joint>
+
+  <xacro:Tron2BDachArm name="left" parent="arm_base" direction="1"/>
+  <xacro:Tron2BDachGripper name="left" parent="left_wrist_roll_Link" direction="1"/>
+  <xacro:Tron2BDachArm name="right" parent="arm_base" direction="-1"/>
+  <xacro:Tron2BDachGripper name="right" parent="right_wrist_roll_Link" direction="-1"/>
+  <xacro:Tron2BDachHead parent="base_link" isaac="$(arg isaac)"/>
+</robot>

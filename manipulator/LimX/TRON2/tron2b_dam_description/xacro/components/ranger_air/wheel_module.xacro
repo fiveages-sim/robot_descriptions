@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="Tron2BDamRangerAirCorner"
+               params="corner steer_xyz steer_com steer_mass steer_ixy steer_ixz steer_iyz enable_wheel_joints">
+    <xacro:property name="mesh_yaw" value="${pi if corner.startswith('R') else 0}"/>
+    <xacro:property name="steering_mesh_xyz" value="${'0.0005 -0.00025 -0.0005' if corner == 'L_F' else '0 0 0'}"/>
+    <link name="steering_${corner}_Link">
+      <inertial>
+        <origin xyz="${steer_com}" rpy="0.0 0.0 0.0" />
+        <mass value="${steer_mass}" />
+        <inertia ixx="0.001085684016" ixy="${steer_ixy}" ixz="${steer_ixz}" iyy="0.0010645394" iyz="${steer_iyz}" izz="0.001253894885" />
+      </inertial>
+      <visual>
+        <origin xyz="${steering_mesh_xyz}" rpy="0 0 ${mesh_yaw}" />
+        <geometry>
+          <mesh filename="file://$(find tron2b_dam_description)/meshes/ranger_air/steering.glb" />
+        </geometry>
+      </visual>
+    </link>
+    <link name="wheel_${corner}_Link">
+      <inertial>
+        <origin xyz="0.0 ${-0.0002528014076 if corner.startswith('L') else 0.0002528014076} 0.0" rpy="0.0 0.0 0.0" />
+        <mass value="0.7411267432" />
+        <inertia ixx="0.0008907696482" ixy="0.0" ixz="0.0" iyy="0.001131905107" iyz="0.0" izz="0.0008907610237" />
+      </inertial>
+      <visual>
+        <origin rpy="0 0 ${mesh_yaw}" />
+        <geometry>
+          <mesh filename="file://$(find tron2b_dam_description)/meshes/ranger_air/wheel.glb" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="0.0 0.0 0.0" rpy="${pi/2} 0 0" />
+        <geometry>
+          <cylinder radius="0.0605" length="0.057" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="steering_${corner}_Joint" type="${'revolute' if enable_wheel_joints else 'fixed'}">
+      <origin xyz="${steer_xyz}" rpy="0.0 0.0 0.0" />
+      <parent link="chassis_Link" />
+      <child link="steering_${corner}_Link" />
+      <xacro:if value="${enable_wheel_joints}">
+        <axis xyz="0.0 0.0 1.0" />
+        <limit lower="-1745329.2519943295" upper="1745329.2519943295" effort="10.0" velocity="3.141593" />
+      </xacro:if>
+    </joint>
+    <joint name="wheel_${corner}_Joint" type="${'continuous' if enable_wheel_joints else 'fixed'}">
+      <origin xyz="0.0 0.0 -0.075" rpy="0.0 0.0 0.0" />
+      <parent link="steering_${corner}_Link" />
+      <child link="wheel_${corner}_Link" />
+      <xacro:if value="${enable_wheel_joints}">
+        <axis xyz="0.0 1.0 0.0" />
+        <limit effort="10.0" velocity="24.7934" />
+      </xacro:if>
+    </joint>
+  </xacro:macro>
+</robot>

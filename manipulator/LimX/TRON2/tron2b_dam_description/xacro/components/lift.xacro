@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="Tron2BDamLift" params="upper_link">
+    <link name="lift_stand_Link">
+      <inertial>
+        <origin xyz="-0.044921 7.1e-05 0.343986" rpy="0.0 0.0 0.0" />
+        <mass value="31.316" />
+        <inertia ixx="3.005998108" ixy="9.5467e-05" ixz="-0.163616105" iyy="3.079999909" iyz="-0.000431789" izz="0.261565102" />
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dam_description)/meshes/base/stand.glb" />
+        </geometry>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dam_description)/meshes/base/stand.glb" />
+        </geometry>
+      </collision>
+    </link>
+    <link name="lift_platform_Link">
+      <inertial>
+        <origin xyz="-0.070175 0.00067 -0.080003" rpy="0.0 0.0 0.0" />
+        <mass value="4.744" />
+        <inertia ixx="0.03534053" ixy="0.000178555" ixz="-0.019499925" iyy="0.060525634" iyz="0.000160311" izz="0.054586396" />
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dam_description)/meshes/base/platform.glb" />
+        </geometry>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dam_description)/meshes/base/platform.glb" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="chassis_Joint" type="fixed">
+      <origin xyz="-0.005 0 0.2575" rpy="0.0 0.0 0.0" />
+      <parent link="chassis_Link" />
+      <child link="lift_stand_Link" />
+    </joint>
+    <!-- Reverse the upstream chain and use q_dam = 0.611 - q_upstream. -->
+    <joint name="lift_Joint" type="prismatic">
+      <origin xyz="0.176 0 0.38025" rpy="0.0 0.0 0.0" />
+      <parent link="lift_stand_Link" />
+      <child link="lift_platform_Link" />
+      <axis xyz="0.0 0.0 1.0" />
+      <limit lower="0.0" upper="0.611" effort="1000.0" velocity="0.08" />
+    </joint>
+    <joint name="lift_platform_Joint" type="fixed">
+      <origin xyz="0.0404244 0 0.01785" rpy="0.0 0.0 0.0" />
+      <parent link="lift_platform_Link" />
+      <child link="${upper_link}" />
+    </joint>
+  </xacro:macro>
+</robot>

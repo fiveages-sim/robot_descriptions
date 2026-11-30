@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>tron2b_dam_description</name>
+  <version>0.1.0</version>
+  <description>ROS 2 geometry description for the LimX Dynamics TRON2B_DAM.</description>
+  <maintainer email="maintainers@example.com">Project maintainers</maintainer>
+  <license>Apache-2.0</license>
+  <license>BSD-3-Clause</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>robot_common_launch</exec_depend>
+  <exec_depend>sensor_models</exec_depend>
+  <exec_depend>tron2b_dach_description</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

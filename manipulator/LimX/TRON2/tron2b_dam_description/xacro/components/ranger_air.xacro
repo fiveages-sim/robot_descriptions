@@ -1,0 +1,121 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="ranger_air/wheel_module.xacro"/>
+
+  <xacro:macro name="Tron2BDamRangerAir" params="enable_wheel_joints:=false">
+    <link name="chassis_Link">
+      <inertial>
+        <origin xyz="-0.02694535535 4.882891511e-05 0.1387769438" rpy="0.0 0.0 0.0" />
+        <mass value="9.625574977" />
+        <inertia ixx="0.08365783002" ixy="-0.00247163485" ixz="0.0001091242019" iyy="0.05550645269" iyz="7.65289288e-07" izz="0.1275121489" />
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dam_description)/meshes/ranger_air/chassis.glb" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="-0.0015 0.0 0.18375" rpy="0.0 0.0 0.0" />
+        <geometry>
+          <box size="0.552 0.499 0.1175" />
+        </geometry>
+      </collision>
+      <collision>
+        <origin xyz="0.0 0.0 0.08575" rpy="0.0 0.0 0.0" />
+        <geometry>
+          <box size="0.24 0.458 0.0785" />
+        </geometry>
+      </collision>
+      <collision>
+        <origin xyz="0.0 0.0 0.08575" rpy="0.0 0.0 0.0" />
+        <geometry>
+          <box size="0.508 0.19 0.0785" />
+        </geometry>
+      </collision>
+    </link>
+    <xacro:Tron2BDamRangerAirCorner corner="L_F" steer_xyz="0.194 0.169 0.1355"
+        steer_com="-4.412267277e-05 -0.01571297192 -0.004104103206" steer_mass="0.9353079916"
+        steer_ixy="-7.743516771e-08" steer_ixz="2.334900545e-07" steer_iyz="-0.0002358158594"
+        enable_wheel_joints="${enable_wheel_joints}"/>
+    <xacro:Tron2BDamRangerAirCorner corner="R_F" steer_xyz="0.194 -0.169 0.1355"
+        steer_com="4.412267277e-05 0.01571297192 -0.004104103206" steer_mass="0.9353079916"
+        steer_ixy="-7.743516771e-08" steer_ixz="-2.334900545e-07" steer_iyz="0.0002358158594"
+        enable_wheel_joints="${enable_wheel_joints}"/>
+    <xacro:Tron2BDamRangerAirCorner corner="L_B" steer_xyz="-0.194 0.169 0.1365"
+        steer_com="-4.412267277e-05 -0.01571297192 -0.004104103206" steer_mass="0.9353079916"
+        steer_ixy="-7.743516771e-08" steer_ixz="2.334900545e-07" steer_iyz="-0.0002358158594"
+        enable_wheel_joints="${enable_wheel_joints}"/>
+    <xacro:Tron2BDamRangerAirCorner corner="R_B" steer_xyz="-0.194 -0.169 0.1365"
+        steer_com="4.412267163e-05 0.01571297192 -0.004104103205" steer_mass="0.9353079918"
+        steer_ixy="-7.743515967e-08" steer_ixz="-2.334900574e-07" steer_iyz="0.0002358158594"
+        enable_wheel_joints="${enable_wheel_joints}"/>
+    <!-- The C1 mesh origin is at its base. Center its envelope on each original mesh. -->
+    <link name="lidar_F_Link">
+      <inertial>
+        <origin xyz="-0.002432254236 -7.574345654e-06 -0.01566477987" rpy="0.0 0.0 0.0" />
+        <mass value="0.02692225636" />
+        <inertia ixx="9.629720668e-06" ixy="-6.69475455e-10" ixz="2.482816135e-08" iyy="9.649816829e-06" iyz="-1.432632673e-11" izz="1.740968655e-05" />
+      </inertial>
+      <visual>
+        <origin xyz="-0.00025 0.00025 -0.0309" />
+        <geometry>
+          <mesh filename="file://$(find sensor_models)/meshes/slamtec/rplidar_c1.glb" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="-0.00025 0.00025 -0.0309" />
+        <geometry>
+          <mesh filename="file://$(find sensor_models)/meshes/slamtec/rplidar_c1.glb" />
+        </geometry>
+      </collision>
+    </link>
+    <link name="lidar_B_Link">
+      <inertial>
+        <origin xyz="-0.002432254236 -7.574345667e-06 -0.01566477987" rpy="0.0 0.0 0.0" />
+        <mass value="0.02692225636" />
+        <inertia ixx="9.629720668e-06" ixy="-6.694754551e-10" ixz="2.482816135e-08" iyy="9.649816829e-06" iyz="-1.432632676e-11" izz="1.740968655e-05" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 -0.03065" />
+        <geometry>
+          <mesh filename="file://$(find sensor_models)/meshes/slamtec/rplidar_c1.glb" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 0 -0.03065" />
+        <geometry>
+          <mesh filename="file://$(find sensor_models)/meshes/slamtec/rplidar_c1.glb" />
+        </geometry>
+      </collision>
+    </link>
+    <link name="chassis_camera_Link">
+      <inertial>
+        <origin xyz="-0.007813604392 -4.626438111e-05 0.0001569116384" rpy="0.0 0.0 0.0" />
+        <mass value="0.01895980211" />
+        <inertia ixx="1.09290417e-05" ixy="5.741014077e-09" ixz="-2.17154464e-08" iyy="1.729301746e-06" iyz="-8.478189363e-09" izz="1.03797134e-05" />
+      </inertial>
+      <visual>
+        <!-- Rotate the shared camera mesh into the Ranger Air link axes. -->
+        <origin xyz="0.00436 -0.00010 0.00005" rpy="${-pi/2} 0 ${-pi/2}" />
+        <geometry>
+          <mesh filename="file://$(find sensor_models)/meshes/orbbec/Dabai_Agilex.glb" />
+        </geometry>
+      </visual>
+    </link>
+    <joint name="lidar_F_Joint" type="fixed">
+      <origin xyz="0.2 -0.175 0.268" rpy="0.0 0.0 -0.7853981634" />
+      <parent link="chassis_Link" />
+      <child link="lidar_F_Link" />
+    </joint>
+    <joint name="lidar_B_Joint" type="fixed">
+      <origin xyz="-0.2 0.175 0.268" rpy="0.0 0.0 2.35619449" />
+      <parent link="chassis_Link" />
+      <child link="lidar_B_Link" />
+    </joint>
+    <joint name="chassis_camera_Joint" type="fixed">
+      <origin xyz="0.2643206909 0.0 0.1697530306" rpy="0 ${-8*pi/180} 0" />
+      <parent link="chassis_Link" />
+      <child link="chassis_camera_Link" />
+    </joint>
+  </xacro:macro>
+</robot>
