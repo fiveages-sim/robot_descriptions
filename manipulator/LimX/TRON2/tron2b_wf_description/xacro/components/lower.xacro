@@ -1,0 +1,131 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="Tron2BWFLeg" params="side parent">
+    <xacro:property name="is_left" value="${side == 'left'}" />
+    <xacro:property name="suffix" value="${'L' if is_left else 'R'}" />
+    <xacro:property name="direction" value="${1 if is_left else -1}" />
+    <link name="proximal_pitch_${suffix}_Link">
+      <inertial>
+        <origin xyz="${'0.0033 0.06714 -0.00603' if is_left else '0.0033 -0.06714 -0.00603'}" rpy="0.0 0.0 0.0" />
+        <mass value="2.05" />
+        <inertia ixx="0.00389778" ixy="${'-0.00013725' if is_left else '0.00013725'}" ixz="4.62e-05" iyy="0.00320014" iyz="${'5.272e-05' if is_left else '-5.272e-05'}" izz="0.00357523" />
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dach_description)/meshes/arm/proximal_pitch.glb" scale="1 ${direction} 1" />
+        </geometry>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dach_description)/meshes/arm/proximal_pitch.glb" scale="1 ${direction} 1" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="proximal_pitch_${suffix}_Joint" type="revolute">
+      <origin xyz="${'-0.00044 0.09497 0.05446' if is_left else '-0.00044 -0.09497 0.05446'}" rpy="0.0 0.0 0.0" />
+      <parent link="${parent}" />
+      <child link="proximal_pitch_${suffix}_Link" />
+      <axis xyz="${'0.0 0.9961947268929313 -0.0871554135479712' if is_left else '0.0 0.9961947268929313 0.0871554135479712'}" />
+      <limit lower="-3.141592653589793" upper="2.600540585471551" effort="200.0" velocity="17.0693" />
+    </joint>
+    <link name="proximal_roll_${suffix}_Link">
+      <inertial>
+        <origin xyz="${'0.03623 0.00056 -0.08095' if is_left else '0.03623 -0.00056 -0.08095'}" rpy="0.0 0.0 0.0" />
+        <mass value="1.75" />
+        <inertia ixx="0.00438693" ixy="${'-1.167e-05' if is_left else '1.167e-05'}" ixz="-5.518e-05" iyy="0.00508428" iyz="${'-3.078e-05' if is_left else '3.078e-05'}" izz="0.00295723" />
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dach_description)/meshes/arm/proximal_roll.glb" scale="1 ${direction} 1" />
+        </geometry>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dach_description)/meshes/arm/proximal_roll.glb" scale="1 ${direction} 1" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="proximal_roll_${suffix}_Joint" type="revolute">
+      <origin xyz="${'-0.0352 0.07261 -0.00635' if is_left else '-0.0352 -0.07261 -0.00635'}" rpy="0.0 0.0 0.0" />
+      <parent link="proximal_pitch_${suffix}_Link" />
+      <child link="proximal_roll_${suffix}_Link" />
+      <axis xyz="1.0 0.0 0.0" />
+      <limit lower="${'-0.2617993877991494' if is_left else '-3.193952531149623'}" upper="${'3.193952531149623' if is_left else '0.2617993877991494'}" effort="200.0" velocity="17.0693" />
+    </joint>
+    <link name="proximal_yaw_${suffix}_Link">
+      <inertial>
+        <origin xyz="${'-0.00241 0.00149 -0.10876' if is_left else '-0.00241 -0.00149 -0.10876'}" rpy="0.0 0.0 0.0" />
+        <mass value="1.6" />
+        <inertia ixx="0.01537565" ixy="${'-1.485e-05' if is_left else '1.485e-05'}" ixz="0.00022048" iyy="0.01470715" iyz="${'0.00019641' if is_left else '-0.00019641'}" izz="0.00374848" />
+      </inertial>
+      <visual>
+        <origin rpy="0 0 ${pi}" />
+        <geometry>
+          <mesh filename="file://$(find tron2b_sf_description)/meshes/lower/proximal_yaw.glb" scale="1 ${direction} 1" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin rpy="0 0 ${pi}" />
+        <geometry>
+          <mesh filename="file://$(find tron2b_sf_description)/meshes/lower/proximal_yaw.glb" scale="1 ${direction} 1" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="proximal_yaw_${suffix}_Joint" type="revolute">
+      <origin xyz="0.0352 0.0 -0.1348" rpy="0.0 0.0 0.0" />
+      <parent link="proximal_roll_${suffix}_Link" />
+      <child link="proximal_yaw_${suffix}_Link" />
+      <axis xyz="0.0 0.0 1.0" />
+      <limit lower="${'-3.6651914291880923' if is_left else '-1.4835298641951802'}" upper="${'1.4835298641951802' if is_left else '3.6651914291880923'}" effort="70.0" velocity="16.3363" />
+    </joint>
+    <link name="knee_${suffix}_Link">
+      <inertial>
+        <origin xyz="${'-0.00233 -0.02777 -0.12898' if is_left else '-0.00233 0.02777 -0.12898'}" rpy="0.0 0.0 0.0" />
+        <mass value="4.72" />
+        <inertia ixx="0.11050247" ixy="${'5.913e-05' if is_left else '-5.913e-05'}" ixz="-0.00088465" iyy="0.11293693" iyz="${'0.00289826' if is_left else '-0.00289826'}" izz="0.00653959" />
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="file://$(find tron2b_wf_description)/meshes/lower/knee.glb" scale="1 ${direction} 1" />
+        </geometry>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="file://$(find tron2b_wf_description)/meshes/lower/knee.glb" scale="1 ${direction} 1" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="knee_${suffix}_Joint" type="revolute">
+      <origin xyz="${'0.004 0.0319 -0.2152' if is_left else '0.004 -0.0319 -0.2152'}" rpy="0.0 0.0 0.0" />
+      <parent link="proximal_yaw_${suffix}_Link" />
+      <child link="knee_${suffix}_Link" />
+      <axis xyz="0.0 1.0 0.0" />
+      <limit lower="-2.6179938779914944" upper="0.2617993877991494" effort="200.0" velocity="17.0693" />
+    </joint>
+    <link name="wheel_${suffix}_Link">
+      <inertial>
+        <origin xyz="${'0.00104 0.00488 0.00083' if is_left else '0.00104 -0.00488 0.00083'}" rpy="0.0 0.0 0.0" />
+        <mass value="0.95" />
+        <inertia ixx="0.00230499" ixy="${'1.32e-06' if is_left else '-1.32e-06'}" ixz="6.311e-05" iyy="0.00437309" iyz="${'1.34e-06' if is_left else '-1.34e-06'}" izz="0.0022514" />
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="file://$(find tron2b_wf_description)/meshes/lower/wheel.glb" scale="1 ${direction} 1" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${'0.0 0.003 0.0' if is_left else '0.0 -0.003 0.0'}" rpy="1.5707963267948966 0.0 0.0" />
+        <geometry>
+          <cylinder radius="0.1" length="0.045" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="wheel_${suffix}_Joint" type="revolute">
+      <origin xyz="${'-0.004 0.0131 -0.35' if is_left else '-0.004 -0.0131 -0.35'}" rpy="0.0 0.0 0.0" />
+      <parent link="knee_${suffix}_Link" />
+      <child link="wheel_${suffix}_Link" />
+      <axis xyz="0.0 1.0 0.0" />
+      <limit lower="-1745329.2519943295" upper="1745329.2519943295" effort="22.0" velocity="41.89" />
+    </joint>
+  </xacro:macro>
+</robot>

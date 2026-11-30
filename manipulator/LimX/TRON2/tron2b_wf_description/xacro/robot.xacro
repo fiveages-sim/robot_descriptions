@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<robot name="tron2b_wf" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="isaac" default="false" />
+
+  <xacro:include filename="$(find tron2b_dach_description)/xacro/components/body.xacro" />
+  <xacro:include filename="components/lower.xacro" />
+
+  <xacro:Tron2BDachBody isaac="$(arg isaac)" include_dach_base="false" />
+  <xacro:Tron2BWFLeg side="left" parent="base_link" />
+  <xacro:Tron2BWFLeg side="right" parent="base_link" />
+</robot>
