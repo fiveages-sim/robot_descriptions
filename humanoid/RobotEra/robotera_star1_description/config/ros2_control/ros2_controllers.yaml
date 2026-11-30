@@ -5,7 +5,7 @@
 
 controller_manager:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -22,8 +22,8 @@ controller_manager:
 
 ocs2_wbc_controller:
   ros__parameters:
-    update_rate: 100
-    mpc_frequency: 50
+    update_rate: 500
+    mpc_frequency: 100
     info_file_name: fixed_base_tcp
     robot_name: robotera_star1
     fsm_default_humanoid_mode: HM_DUAL_BODY_FREE
@@ -82,6 +82,6 @@ ocs2_wbc_controller:
       0.0, 0.0]
     home_2: [
       0.3, 0.0, 0.0,
-      0.0, 0.5, 0.0, -1.0, 0.0, 0.0, 0.0,
-      0.0, -0.5, 0.0, -1.0, 0.0, 0.0, 0.0,
-      0.0, 0.2]
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, 0.0]
