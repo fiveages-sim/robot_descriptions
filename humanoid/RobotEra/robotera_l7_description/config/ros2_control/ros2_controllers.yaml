@@ -5,7 +5,7 @@
 
 controller_manager:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -26,8 +26,8 @@ controller_manager:
 # Dual-arm MPC (split_body). Planning URDF: topology:=dual + task.info
 ocs2_arm_controller:
   ros__parameters:
-    update_rate: 100
-    mpc_frequency: 50
+    update_rate: 500
+    mpc_frequency: 100
     info_file_name: task
     robot_name: robotera_l7
     joints:
@@ -70,8 +70,8 @@ ocs2_arm_controller:
 
 ocs2_wbc_controller:
   ros__parameters:
-    update_rate: 100
-    mpc_frequency: 50
+    update_rate: 500
+    mpc_frequency: 100
     info_file_name: fixed_base_tcp
     robot_name: robotera_l7
     fsm_default_humanoid_mode: HM_DUAL_BODY_FREE
@@ -148,7 +148,7 @@ ocs2_wbc_controller:
 # Split-body teleop / MOVEJ (not spawned by full_body when WBC owns neck)
 head_joint_controller:
   ros__parameters:
-    update_rate: 100
+    update_rate: 500
     joints:
       - neck_yaw_joint
       - neck_pitch_joint
@@ -164,7 +164,7 @@ head_joint_controller:
 
 body_joint_controller:
   ros__parameters:
-    update_rate: 100
+    update_rate: 500
     joints:
       - waist_yaw_joint
       - waist_roll_joint

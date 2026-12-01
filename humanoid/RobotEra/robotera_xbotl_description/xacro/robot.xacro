@@ -43,8 +43,14 @@
       <xacro:XbotlLeg name="left" direction="1"/>
       <xacro:XbotlLeg name="right" direction="-1"/>
     </xacro:if>
-    <xacro:XbotlArm name="left" direction="1" collider="$(arg collider)"/>
-    <xacro:XbotlArm name="right" direction="-1" collider="$(arg collider)"/>
+    <!-- Runtime TF needs arm_base (ocs2_arm / target_manager); coincide with torso. -->
+    <link name="arm_base"/>
+    <joint name="arm_base_joint" type="fixed">
+      <parent link="torso_base_link"/>
+      <child link="arm_base"/>
+    </joint>
+    <xacro:XbotlArm name="left" direction="1" collider="$(arg collider)" parent="arm_base"/>
+    <xacro:XbotlArm name="right" direction="-1" collider="$(arg collider)" parent="arm_base"/>
   </xacro:unless>
 
   <!-- split_body / demo planning: dual arms rooted at arm_base (same shoulder offsets as torso). -->

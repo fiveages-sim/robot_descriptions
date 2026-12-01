@@ -44,8 +44,14 @@
       <xacro:Star1Leg name="left" direction="1"/>
       <xacro:Star1Leg name="right" direction="-1"/>
     </xacro:if>
-    <xacro:Star1Arm name="left" direction="1" collider="$(arg collider)"/>
-    <xacro:Star1Arm name="right" direction="-1" collider="$(arg collider)"/>
+    <!-- Runtime TF needs arm_base (ocs2_arm / target_manager); coincide with torso. -->
+    <link name="arm_base"/>
+    <joint name="arm_base_joint" type="fixed">
+      <parent link="torso_base_link"/>
+      <child link="arm_base"/>
+    </joint>
+    <xacro:Star1Arm name="left" direction="1" collider="$(arg collider)" parent="arm_base"/>
+    <xacro:Star1Arm name="right" direction="-1" collider="$(arg collider)" parent="arm_base"/>
     <xacro:Star1Head isaac="$(arg isaac)" collider="$(arg collider)"/>
   </xacro:unless>
 

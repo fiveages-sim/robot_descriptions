@@ -43,8 +43,14 @@
       <xacro:L7Leg name="left" direction="1"/>
       <xacro:L7Leg name="right" direction="-1"/>
     </xacro:if>
-    <xacro:L7Arm name="left" direction="1"/>
-    <xacro:L7Arm name="right" direction="-1"/>
+    <!-- Runtime TF needs arm_base (ocs2_arm / target_manager); coincide with torso. -->
+    <link name="arm_base"/>
+    <joint name="arm_base_joint" type="fixed">
+      <parent link="torso_base_link"/>
+      <child link="arm_base"/>
+    </joint>
+    <xacro:L7Arm name="left" direction="1" parent="arm_base"/>
+    <xacro:L7Arm name="right" direction="-1" parent="arm_base"/>
     <xacro:L7Head isaac="$(arg isaac)"/>
   </xacro:unless>
 
