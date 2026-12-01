@@ -11,7 +11,7 @@
                     use_flange="false"
                     fixed_joints="${eef_fixed_joints}"/>
       <joint name="${side}_hand_base_joint" type="fixed">
-        <origin xyz="0 0 0.0045" rpy="0 0 ${PI}"/>
+        <origin xyz="0 0 0" rpy="0 0 ${PI}"/>
         <parent link="${side}_tcp"/>
         <child link="${side}_hand_hand_base"/>
       </joint>
