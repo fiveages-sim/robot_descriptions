@@ -1,25 +1,22 @@
 <?xml version="1.0"?>
 <!-- =================================================================================== -->
 <!-- |    Complete Robot Description for RobotEra Xbot-L                               | -->
+<!-- |    topology:=full (default): humanoid. topology:=dual: arms at arm_base (split). | -->
 <!-- =================================================================================== -->
 <robot name="robotera_xbotl" xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <!-- variant: upper (default) = waist + torso + arms; full = whole body with legs. -->
+  <xacro:arg name="topology" default="full"/>
   <xacro:arg name="variant" default="upper"/>
-  <!-- Default EEF: XHand1 (type:=xhand1; alias type:=xhand). Per-side: left_type / right_type. -->
   <xacro:arg name="type" default="xhand1"/>
   <xacro:arg name="left_type" default=""/>
   <xacro:arg name="right_type" default=""/>
   <xacro:arg name="isaac" default="false"/>
-  <!-- simple = box/cylinder for OCS2 selfCollision; convex = visual GLB (do not enable selfCollision). -->
   <xacro:arg name="collider" default="simple"/>
-  <!-- OCS2 / planning injects eef_fixed_joints:=true to freeze finger DOFs. -->
   <xacro:arg name="eef_fixed_joints" default="false"/>
-  <xacro:property name="eef_fixed"
-                  value="${'$(arg eef_fixed_joints)'.lower() in ['1', 'true', 'yes', 'on']}"/>
-  <xacro:property name="include_legs"
-                  value="${'$(arg variant)' not in ['upper']}"/>
 
-  <!-- Resolve EEF keys → left_hand_type / right_hand_type (W2-style). -->
+  <xacro:property name="topology_arg" value="$(arg topology)"/>
+  <xacro:property name="include_legs"
+                  value="${'$(arg variant)' not in ['upper'] and topology_arg != 'dual'}"/>
+
   <xacro:property name="type_arg" value="$(arg type)"/>
   <xacro:property name="left_type_arg" value="$(arg left_type)"/>
   <xacro:property name="right_type_arg" value="$(arg right_type)"/>
@@ -27,28 +24,39 @@
                   value="${left_type_arg if left_type_arg != '' else type_arg}"/>
   <xacro:property name="effective_right_type"
                   value="${right_type_arg if right_type_arg != '' else type_arg}"/>
-  <!-- Accept xhand as alias of registry key xhand1. -->
-  <xacro:property name="left_hand_type"
-                  value="${'xhand1' if effective_left_type in ('xhand1', 'xhand') else ''}"/>
-  <xacro:property name="right_hand_type"
-                  value="${'xhand1' if effective_right_type in ('xhand1', 'xhand') else ''}"/>
+  <xacro:property name="resolved_left_type"
+                  value="${'xhand1' if effective_left_type in ('xhand1', 'xhand') else ('' if effective_left_type == 'none' else effective_left_type)}"/>
+  <xacro:property name="resolved_right_type"
+                  value="${'xhand1' if effective_right_type in ('xhand1', 'xhand') else ('' if effective_right_type == 'none' else effective_right_type)}"/>
+  <!-- ros2_control interfaces expect these names (formerly from m6 set_side_eef_types). -->
+  <xacro:property name="left_hand_type" value="${resolved_left_type}"/>
+  <xacro:property name="right_hand_type" value="${resolved_right_type}"/>
 
-  <xacro:include filename="$(find robotera_xbotl_description)/xacro/body.xacro"/>
   <xacro:include filename="$(find robotera_xbotl_description)/xacro/arm.xacro"/>
-  <xacro:include filename="$(find robotera_xbotl_description)/xacro/leg.xacro"/>
-  <xacro:include filename="$(find robotera_xbotl_description)/xacro/hand.xacro"/>
 
-  <xacro:XbotlBody isaac="$(arg isaac)" collider="$(arg collider)"/>
-  <xacro:if value="${include_legs}">
-    <xacro:XbotlLeg name="left" direction="1"/>
-    <xacro:XbotlLeg name="right" direction="-1"/>
+  <xacro:unless value="${topology_arg == 'dual'}">
+    <xacro:include filename="$(find robotera_xbotl_description)/xacro/body.xacro"/>
+    <xacro:include filename="$(find robotera_xbotl_description)/xacro/leg.xacro"/>
+
+    <xacro:XbotlBody isaac="$(arg isaac)" collider="$(arg collider)"/>
+    <xacro:if value="${include_legs}">
+      <xacro:XbotlLeg name="left" direction="1"/>
+      <xacro:XbotlLeg name="right" direction="-1"/>
+    </xacro:if>
+    <xacro:XbotlArm name="left" direction="1" collider="$(arg collider)"/>
+    <xacro:XbotlArm name="right" direction="-1" collider="$(arg collider)"/>
+  </xacro:unless>
+
+  <!-- split_body / demo planning: dual arms rooted at arm_base (same shoulder offsets as torso). -->
+  <xacro:if value="${topology_arg == 'dual'}">
+    <link name="arm_base"/>
+    <xacro:XbotlArm name="left" direction="1" collider="$(arg collider)" parent="arm_base"/>
+    <xacro:XbotlArm name="right" direction="-1" collider="$(arg collider)" parent="arm_base"/>
   </xacro:if>
-  <xacro:XbotlArm name="left" direction="1" collider="$(arg collider)"/>
-  <xacro:XbotlArm name="right" direction="-1" collider="$(arg collider)"/>
-  <xacro:if value="${left_hand_type == 'xhand1'}">
-    <xacro:XbotlLeftHand parent_link="left_wrist_yaw_link" fixed_joints="${eef_fixed}"/>
-  </xacro:if>
-  <xacro:if value="${right_hand_type == 'xhand1'}">
-    <xacro:XbotlRightHand parent_link="right_wrist_yaw_link" fixed_joints="${eef_fixed}"/>
-  </xacro:if>
+
+  <xacro:include filename="$(find robotera_xbotl_description)/xacro/eefs.xacro"/>
+  <xacro:EndEffectors
+    eef_fixed_joints="$(arg eef_fixed_joints)"
+    left_hand_type="${resolved_left_type}"
+    right_hand_type="${resolved_right_type}"/>
 </robot>

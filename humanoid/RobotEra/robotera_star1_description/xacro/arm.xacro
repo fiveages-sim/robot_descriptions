@@ -24,7 +24,8 @@
     </xacro:if>
   </xacro:macro>
 
-  <xacro:macro name="Star1Arm" params="name direction:=1 collider:='simple'">
+  <xacro:macro name="Star1Arm" params="name direction:=1 collider:='simple' parent:='torso_base_link'">
+    <xacro:property name="PI" value="3.141592653589793"/>
     <xacro:property name="prefix" value="${name + '_' if name else ''}"/>
     <xacro:property name="mesh" value="file://$(find robotera_star1_description)/meshes/arm"/>
 
@@ -38,7 +39,7 @@
     </link>
     <joint name="${prefix}arm_base_joint" type="fixed">
       <origin xyz="0 ${direction*0.112} 0.2365"/>
-      <parent link="torso_base_link"/>
+      <parent link="${parent}"/>
       <child link="${prefix}arm_base_link"/>
     </joint>
 
@@ -232,6 +233,14 @@
       <axis xyz="1 0 0"/>
       <limit lower="-1.75" upper="1.75" effort="35.0" velocity="4.19"/>
       <dynamics friction="1.111"/>
+    </joint>
+
+    <!-- Rx(π): distal -Z → tcp +Z. ±90° yaw: palms face body (pre-compensates eefs Rz(π)). -->
+    <link name="${prefix}tcp"/>
+    <joint name="${prefix}tcp_joint" type="fixed">
+      <origin xyz="0 0 -0.040" rpy="${PI} 0 ${direction * PI/2}"/>
+      <parent link="${prefix}wrist_roll_link"/>
+      <child link="${prefix}tcp"/>
     </joint>
   </xacro:macro>
 </robot>

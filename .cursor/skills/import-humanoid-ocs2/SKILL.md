@@ -55,8 +55,31 @@ chassis, gripper style). Typical deliverables:
   OCS2 `removeJoints` for movable-URDF fallback.
 - `config/ros2_control/ros2_controllers.yaml` and matching xacro hardware
   interfaces (mock / gz / isaac as peers do).
-- Grippers: follow the peer style the user names (e.g. ARX Ark
-  `*_gripper_joint` + `adaptive_gripper_controller`).
+- **Declare both stacks in one yaml** (W2 / Taku / Bot2 pattern). They do **not**
+  conflict: launch only **spawns** the active set.
+  - `full_body.launch.py` → `ocs2_wbc_controller` (and hands). Head DOFs belong
+    in WBC `joints` when default `headMode` is `HEAD_GAZE` / `HEAD_TRACKING`.
+  - `split_body.launch.py` → `ocs2_arm_controller` + `body_joint_controller` +
+    `head_joint_controller`. Keep those controllers registered even when neck is
+    also listed under WBC.
+  - Under `controller_manager.ros__parameters`, every spawned controller needs a
+    `type:` entry. Missing `ocs2_arm_controller.type` →
+    `The 'type' param was not defined for 'ocs2_arm_controller'` and spawner exit 1.
+  - Also declare the `ocs2_arm_controller:` parameter block (`info_file_name: task`,
+    14 arm `joints`, `cartesian_defaults.frame_id: arm_base`, homes).
+  - Do **not** delete `head_joint_controller` / `body_joint_controller` just
+    because full-body owns the neck; only one claimant is active per launch.
+- **Dual planning tree:** `robot.xacro` must declare `topology` (default `full`)
+  and, when `topology:=dual`, root both arms at `arm_base` (arm macro `parent`
+  param; default remains torso). `split_body` / arms-scope planning injects
+  `topology:=dual`. Verify expand: single root `arm_base`, 14 revolute arm DOFs.
+- Grippers / hands: follow the peer style the user names. If mount differs from
+  shared CCS (e.g. no XHand1 flange), add **local** `xacro/eefs.xacro` — do **not**
+  patch `m6_ccs_description` for one robot family. After dropping
+  `set_side_eef_types`, still define `left_hand_type` / `right_hand_type`
+  properties in `robot.xacro` (aliases of resolved types); ros2_control hand
+  interfaces read those names → else
+  `name 'left_hand_type' is not defined` on description expand.
 - OCS2: `config/ocs2/task.info` for split-body; `fixed_base_tcp.info` (+
   `target_manager.yaml`) for `ocs2_wbc_controller` full_body.
 - Delete stale static `urdf/` trees if peers generate from xacro only.
@@ -184,7 +207,7 @@ offset.
 | `muHandsHorizon` | Off unless asked. Equal-height hands at different depths keystone-tilt the image line and roll the head. Mutually exclusive with `muUpright`. |
 | `q_roll → 0` | Do not substitute this for gravity upright. |
 | Jacobian | Solver already masks gaze to the head window; 3-DoF look-at uses yaw/pitch only, upright uses roll only. 2-DoF heads must not drop the last look-at column. |
-| ATM | `enable_head_control: false`. Head follows OCS2. Split-body teleop uses `head_joint_controller`, not a joint marker. |
+| ATM | `enable_head_control: false`. Head follows OCS2 on full_body. Split-body teleop uses `head_joint_controller` (declared alongside WBC; not a joint marker). |
 | Head `inputCost` | ~**0.1**, not `1e-4` (too cheap vs upright → chatter). |
 
 `muUpright` default in the solver is 0 (old tasks stay 3-D). A **new** 3-DoF
@@ -209,14 +232,21 @@ Isaac convex hull / CoACD: out of this description PR unless asked.
 
 ```bash
 colcon build --packages-select <pkg> --symlink-install
+# After topology / planning-xacro changes, drop stale caches then relaunch:
+rm -f /tmp/ocs2_ros2/<robot>/planning_urdf/*.urdf
 # relaunch peer full_body / split_body launch
 ```
 
 Confirm:
 
 - `ocs2_wbc_controller` initializes (no modeSequence / joints-vs-armDim errors).
+- `split_body`: `Configured and activated ocs2_arm_controller`; log shows
+  planning URDF root/`arm joints: 14` (not full-body nq). Cache key can reuse an
+  old file written **before** `topology:=dual` existed — clear the dir above.
 - Moving a single joint in mock matches the expected link (order check).
 - No spurious `HM_* requires unsupported capabilities` warn for the chosen default mode.
+- No `hand_flange` in RobotEra-style no-flange local eefs; mount is
+  `*_tcp` → `*_hand_hand_base`.
 
 Then commit and push the feature branch / PR. Never force-push.
 

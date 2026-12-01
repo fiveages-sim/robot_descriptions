@@ -2,7 +2,6 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:include filename="$(find xhand1_description)/xacro/ros2_control/side_systems.xacro"/>
 
-  <!-- iface_mode: mix = pos/vel/effort (mock/gz); position = pos only (Isaac). -->
   <xacro:macro name="L7JointInterfaces" params="jname iface_mode:=mix">
     <joint name="${jname}">
       <command_interface name="position"/>
@@ -46,10 +45,7 @@
     </xacro:if>
   </xacro:macro>
 
-  <!--
-    mode=sim  → finger joints in the main mock/gz/isaac system.
-    mode=real → xhand1 uses a separate USB RS485 system; do not declare fingers here.
-  -->
+  <!-- mode=real: do not declare finger joints here (separate XHand1 system). -->
   <xacro:macro name="L7HandInterfacesBlock" params="mode">
     <xacro:if value="${mode == 'sim'}">
       <xacro:if value="${left_hand_type != ''}">

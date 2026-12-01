@@ -1,9 +1,9 @@
-; RobotEra STAR1 — upper-body + waist + head WBC (ocs2_wbc_controller / full_body.launch.py)
+; RobotEra STAR1 — upper body WBC (ocs2_wbc_controller / full_body.launch.py)
 ; =============================================================================
-; Fixed base. State / input (19): [waist_yaw | waist_roll | waist_pitch | left×7 | right×7 | neck_yaw | neck_pitch]
+; Fixed base. State / input (19): [waist×3 | left×7 | right×7 | neck×2]
 ; Weights aligned to robotera_xbotl fixed_base_tcp.info (same scheme; +waist_pitch).
 ; Default UI: 自由 (HM_DUAL_BODY_FREE, base auto-locks) + 注视 (HEAD_GAZE)
-; Pinocchio DFS: waist×3 | left×7 | right×7 | neck×2  → headInputStart 17
+; Pinocchio DFS (measured): waist×3 | left×7 | right×7 | neck×2 → headInputStart 17
 
 model_information
 {

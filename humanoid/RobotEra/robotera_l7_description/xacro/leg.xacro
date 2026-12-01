@@ -1,7 +1,5 @@
 <?xml version="1.0"?>
-<!-- =================================================================================== -->
-<!-- |    RobotEra L7 legs — shared left meshes, right via scale="1 ${direction} 1"    | -->
-<!-- =================================================================================== -->
+
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:macro name="L7Leg" params="name direction:=1">
     <xacro:property name="prefix" value="${name + '_' if name else ''}"/>
@@ -11,7 +9,6 @@
       <inertial>
         <origin xyz="-0.00064601 ${direction*2.7e-05} 0.00565143"/>
         <mass value="1.73"/>
-        <!-- Principal moments aligned with humanoid-lab MJCF (was non-physical izz). -->
         <inertia ixx="0.00169792" ixy="0" ixz="0"
                  iyy="0.00169792" iyz="0" izz="0.00169792"/>
       </inertial>
@@ -74,7 +71,6 @@
       </xacro:if>
     </link>
     <joint name="${prefix}hip_yaw_joint" type="revolute">
-      <origin xyz="0 0 0"/>
       <parent link="${prefix}hip_roll_link"/>
       <child link="${prefix}hip_yaw_link"/>
       <axis xyz="0 0 1"/>
@@ -210,7 +206,6 @@
       </xacro:if>
     </link>
     <joint name="${prefix}ankle_roll_joint" type="revolute">
-      <origin xyz="0 0 0"/>
       <parent link="${prefix}ankle_pitch_link"/>
       <child link="${prefix}ankle_roll_link"/>
       <axis xyz="1 0 0"/>

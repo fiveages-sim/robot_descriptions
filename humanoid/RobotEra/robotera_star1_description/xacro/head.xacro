@@ -1,0 +1,111 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="Star1Head" params="isaac:=false collider:='simple'">
+    <xacro:property name="PI" value="3.141592653589793"/>
+    <xacro:property name="mesh" value="file://$(find robotera_star1_description)/meshes/body"/>
+
+    <!-- Empty neck base; joint name sorts after left_/right_ → Pinocchio nq ends with neck×2. -->
+    <link name="neck_base_link"/>
+    <joint name="torso_neck_base_joint" type="fixed">
+      <origin xyz="0 0 0.2365"/>
+      <parent link="torso_base_link"/>
+      <child link="neck_base_link"/>
+    </joint>
+
+    <link name="neck_yaw_link">
+      <inertial>
+        <origin xyz="0.022925 0.0064532 0.1431"/>
+        <mass value="0.64"/>
+        <inertia ixx="0.0007" ixy="7.2177E-07" ixz="6.2158E-05" iyy="0.00076082" iyz="-1.0259E-07" izz="0.00066743"/>
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="${mesh}/neck_yaw_link.glb"/>
+        </geometry>
+      </visual>
+      <xacro:if value="${collider == 'convex'}">
+        <collision>
+          <geometry>
+            <mesh filename="${mesh}/neck_yaw_link.glb"/>
+          </geometry>
+        </collision>
+      </xacro:if>
+    </link>
+    <joint name="neck_yaw_joint" type="revolute">
+      <parent link="neck_base_link"/>
+      <child link="neck_yaw_link"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-1.57" upper="1.57" effort="35.0" velocity="4.19"/>
+      <dynamics friction="1.111"/>
+    </joint>
+
+    <link name="neck_pitch_link">
+      <inertial>
+        <origin xyz="-0.011299 0.00058037 0.091458"/>
+        <mass value="1.15"/>
+        <inertia ixx="0.0068" ixy="5.8684E-07" ixz="-0.001" iyy="0.008" iyz="-1.8384E-06" izz="0.0067"/>
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="${mesh}/neck_pitch_link.glb"/>
+        </geometry>
+      </visual>
+      <xacro:if value="${collider == 'convex'}">
+        <collision>
+          <geometry>
+            <mesh filename="${mesh}/neck_pitch_link.glb"/>
+          </geometry>
+        </collision>
+      </xacro:if>
+    </link>
+    <joint name="neck_pitch_joint" type="revolute">
+      <origin xyz="0.032 0 0.1535"/>
+      <parent link="neck_yaw_link"/>
+      <child link="neck_pitch_link"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-0.17" upper="0.54" effort="35.0" velocity="4.19"/>
+      <dynamics friction="1.111"/>
+    </joint>
+
+    <link name="mic_link">
+      <inertial>
+        <origin xyz="0 0 0.0025"/>
+        <mass value="1.375E-08"/>
+        <inertia ixx="5.7292E-14" ixy="0" ixz="0" iyy="5.7292E-14" iyz="0" izz="5.7292E-14"/>
+      </inertial>
+    </link>
+    <joint name="mic_joint" type="fixed">
+      <origin xyz="-0.032 0 0.18725"/>
+      <parent link="neck_pitch_link"/>
+      <child link="mic_link"/>
+    </joint>
+
+    <!-- RealSense D455 (sensor_models); isaac:=true keeps empty realsense_link for FaSim. -->
+    <link name="realsense_link">
+      <inertial>
+        <origin xyz="0.047424 0.00014285 -0.0082421"/>
+        <mass value="0.076907"/>
+        <inertia ixx="8.6659E-06" ixy="9.2769E-08" ixz="-9.1747E-08"
+                 iyy="9.4298E-05" iyz="9.0197E-08" izz="9.4996E-05"/>
+      </inertial>
+      <xacro:unless value="${isaac}">
+        <visual>
+          <geometry>
+            <mesh filename="file://$(find sensor_models)/meshes/realsense/d455.glb"/>
+          </geometry>
+        </visual>
+      </xacro:unless>
+    </link>
+    <joint name="realsense_joint" type="fixed">
+      <origin xyz="0.070728 0.0475 0.127174" rpy="${240*PI/180} 0 ${-PI/2}"/>
+      <parent link="neck_pitch_link"/>
+      <child link="realsense_link"/>
+    </joint>
+    <!-- CAD realsense_link is already ROS optical (+Z forward, +X right, +Y down). -->
+    <link name="realsense_optical_frame"/>
+    <joint name="realsense_optical_joint" type="fixed">
+      <parent link="realsense_link"/>
+      <child link="realsense_optical_frame"/>
+    </joint>
+  </xacro:macro>
+</robot>

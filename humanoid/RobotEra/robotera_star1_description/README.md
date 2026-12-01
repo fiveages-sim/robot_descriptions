@@ -1,8 +1,8 @@
 # RobotEra STAR1 Description
 
-This package contains the description files for RobotEra STAR1 humanoid (upstream internal code L3). Both wrists reuse the shared [`xhand1_description`](../../../common/dexhands/xhand1_description) (XHand1).
+This package contains the description files for RobotEra STAR1 humanoid (upstream internal code L3). End effectors use local `xacro/eefs.xacro` (XHand1, no flange) mounting onto `left_tcp` / `right_tcp`. Default EEF is XHand1 (`type:=xhand1`).
 
-Default topology is upper body + waist (`variant:=upper`); use `variant:=full` for legs. Default EEF is XHand1 (`type:=xhand1`). WBC uses `config/ocs2/fixed_base_tcp.info` (waist×3 + dual 7-DoF arms + neck×2 = 19 DOF) with free body + head gaze.
+Default topology is upper body + waist (`variant:=upper`); use `variant:=full` for legs. WBC uses `config/ocs2/fixed_base_tcp.info` (19 DOF, Pinocchio order waist×3 | left×7 | right×7 | neck×2) with free body + head gaze.
 
 ![STAR1](../.images/robotera_star1.png)
 
@@ -49,14 +49,14 @@ source ~/ros2_ws/install/setup.bash
 ros2 launch ocs2_arm_controller split_body.launch.py robot:=robotera_star1
 ```
 
-* Full-body WBC
+* Upper-body WBC
 
 ```bash
 source ~/ros2_ws/install/setup.bash
 ros2 launch ocs2_arm_controller full_body.launch.py robot:=robotera_star1
 ```
 
-* Full-body + Isaac
+* Upper-body WBC + Isaac
 
 ```bash
 source ~/ros2_ws/install/setup.bash

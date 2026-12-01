@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!-- RobotEra EEFs: XHand1 on left_tcp/right_tcp, no flange adapter. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="PI" value="3.141592653589793"/>
+  <xacro:include filename="$(find xhand1_description)/xacro/xhand1.xacro"/>
+
+  <xacro:macro name="SideEndEffector" params="side hand_type:='' eef_fixed_joints:=false">
+    <xacro:if value="${hand_type == 'xhand1' or hand_type == 'xhand'}">
+      <xacro:XHand1 name="${side}_hand"
+                    direction="${1 if side == 'left' else -1}"
+                    use_flange="false"
+                    fixed_joints="${eef_fixed_joints}"/>
+      <joint name="${side}_hand_base_joint" type="fixed">
+        <origin xyz="0 0 0.0045" rpy="0 0 ${PI}"/>
+        <parent link="${side}_tcp"/>
+        <child link="${side}_hand_hand_base"/>
+      </joint>
+      <link name="${side}_eef"/>
+      <joint name="${side}_eef_joint" type="fixed">
+        <parent link="${side}_hand_hand_ee_link"/>
+        <child link="${side}_eef"/>
+      </joint>
+    </xacro:if>
+    <xacro:unless value="${hand_type == 'xhand1' or hand_type == 'xhand'}">
+      <link name="${side}_eef"/>
+      <joint name="${side}_eef_joint" type="fixed">
+        <parent link="${side}_tcp"/>
+        <child link="${side}_eef"/>
+      </joint>
+    </xacro:unless>
+  </xacro:macro>
+
+  <xacro:macro name="EndEffectors"
+               params="eef_fixed_joints:=false left_hand_type:='' right_hand_type:=''">
+    <xacro:SideEndEffector side="left" hand_type="${left_hand_type}" eef_fixed_joints="${eef_fixed_joints}"/>
+    <xacro:SideEndEffector side="right" hand_type="${right_hand_type}" eef_fixed_joints="${eef_fixed_joints}"/>
+  </xacro:macro>
+</robot>

@@ -26,19 +26,7 @@
   </xacro:macro>
 
   <xacro:macro name="XbotlBody" params="isaac:=false collider:='simple'">
-    <link name="base">
-      <visual>
-        <geometry>
-          <box size="0.001 0.001 0.001"/>
-        </geometry>
-      </visual>
-    </link>
-    <joint name="floating_base" type="fixed">
-      <parent link="base"/>
-      <child link="base_link"/>
-    </joint>
-
-    <!-- ROS Z-up hip root for OCS2 fixed-base WBC. -->
+    <!-- URDF root = base_link (WBC publishes world→base_link; no parent above it). -->
     <link name="base_link">
       <inertial>
         <origin xyz="0 0 0"/>
@@ -46,6 +34,13 @@
         <inertia ixx="1e-4" ixy="0" ixz="0" iyy="1e-4" iyz="0" izz="1e-4"/>
       </inertial>
     </link>
+
+    <!-- Child alias for robot_common_launch urdf.rviz Fixed Frame: base (not URDF root). -->
+    <link name="base"/>
+    <joint name="base_link_to_base" type="fixed">
+      <parent link="base_link"/>
+      <child link="base"/>
+    </joint>
 
     <!-- CAD hip mesh (former waist_roll frame: Y-up). Legs attach here. -->
     <link name="waist_roll_link">

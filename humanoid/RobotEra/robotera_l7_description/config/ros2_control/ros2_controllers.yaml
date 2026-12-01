@@ -1,4 +1,7 @@
-# RobotEra L7 — upper body + waist (ocs2_wbc_controller / full_body.launch.py)
+# RobotEra L7 — Upper-body WBC (ocs2_wbc_controller / full_body.launch.py)
+# + split_body head/body controllers (declared here; only spawned by split_body).
+# Default mode: 自由 (HM_DUAL_BODY_FREE) + 注视 (HEAD_GAZE)
+# Pinocchio DFS: [waist×3 | left×7 | neck×2 | right×7] (neck before right by name order)
 
 controller_manager:
   ros__parameters:
@@ -7,32 +10,27 @@ controller_manager:
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
+    ocs2_arm_controller:
+      type: ocs2_arm_controller/Ocs2ArmController
+
     ocs2_wbc_controller:
       type: ocs2_wbc_controller/Ocs2WbcController
 
+    # Split-body only (split_body.launch.py). Coexists with neck-in-WBC for full_body.
     head_joint_controller:
-      type: joint_trajectory_controller/JointTrajectoryController
+      type: basic_joint_controller/BasicJointController
 
-head_joint_controller:
-  ros__parameters:
-    joints: [neck_yaw_joint, neck_pitch_joint]
-    command_interfaces: [position]
-    state_interfaces: [position]
-    allow_partial_joints_goal: false
+    body_joint_controller:
+      type: basic_joint_controller/BasicJointController
 
-ocs2_wbc_controller:
+# Dual-arm MPC (split_body). Planning URDF: topology:=dual + task.info
+ocs2_arm_controller:
   ros__parameters:
     update_rate: 100
     mpc_frequency: 50
-    info_file_name: fixed_base_tcp
+    info_file_name: task
     robot_name: robotera_l7
-    fsm_default_humanoid_mode: HM_DUAL_RELATIVE_FIXED_BASE
-
-    # Pinocchio DFS under torso: [waist×3 | left×7 | right×7]
     joints:
-      - waist_yaw_joint
-      - waist_roll_joint
-      - waist_pitch_joint
       - left_shoulder_pitch_joint
       - left_shoulder_roll_joint
       - left_arm_yaw_joint
@@ -47,6 +45,68 @@ ocs2_wbc_controller:
       - right_elbow_yaw_joint
       - right_wrist_pitch_joint
       - right_wrist_roll_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+    home_duration: 5.0
+    home_interpolation_type: linear
+    hold_position_threshold: 0.1
+    cartesian_defaults:
+      frame_id: arm_base
+      ik_type: AUTO
+      max_linear_velocity: 0.3
+      max_linear_acceleration: 1.0
+      max_linear_jerk: 5.0
+      max_angular_velocity: 0.5
+      max_angular_acceleration: 1.0
+      max_angular_jerk: 5.0
+    home_1: [
+      0.0, 0.0, 0.0, -1.5, 0.0, 0.0, 0.0,
+      0.0, 0.0, 0.0, -1.5, 0.0, 0.0, 0.0]
+    home_2: [
+      0.0, 0.5, 0.0, -1.0, 0.0, 0.0, 0.0,
+      0.0, -0.5, 0.0, -1.0, 0.0, 0.0, 0.0]
+
+ocs2_wbc_controller:
+  ros__parameters:
+    update_rate: 100
+    mpc_frequency: 50
+    info_file_name: fixed_base_tcp
+    robot_name: robotera_l7
+    fsm_default_humanoid_mode: HM_DUAL_BODY_FREE
+    fsm_default_head_mode: HEAD_GAZE
+
+    # Must match Pinocchio: waist×3 | left×7 | neck×2 | right×7
+    joints:
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_arm_yaw_joint
+      - left_elbow_pitch_joint
+      - left_elbow_yaw_joint
+      - left_wrist_pitch_joint
+      - left_wrist_roll_joint
+      - neck_yaw_joint
+      - neck_pitch_joint
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_arm_yaw_joint
+      - right_elbow_pitch_joint
+      - right_elbow_yaw_joint
+      - right_wrist_pitch_joint
+      - right_wrist_roll_joint
+
+    # JointControlPanel / MOVEJ 分体话题划分（优先于名字启发式）
+    body_joints:
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+    head_joints:
+      - neck_yaw_joint
+      - neck_pitch_joint
 
     command_interfaces:
       - position
@@ -73,12 +133,52 @@ ocs2_wbc_controller:
       max_angular_acceleration: 1.0
       max_angular_jerk: 5.0
 
-    # [waist×3 | left×7 | right×7]
+    # [waist×3 | left×7 | neck×2 | right×7]
     home_1: [
       0.0, 0.0, 0.0,
       0.0, 0.0, 0.0, -1.5, 0.0, 0.0, 0.0,
+      0.0, 0.0,
       0.0, -0.0, 0.0, -1.5, 0.0, 0.0, 0.0]
     home_2: [
       0.0, 0.0, 0.0,
       0.0, 0.5, 0.0, -1.0, 0.0, 0.0, 0.0,
+      0.0, 0.0,
       0.0, -0.5, 0.0, -1.0, 0.0, 0.0, 0.0]
+
+# Split-body teleop / MOVEJ (not spawned by full_body when WBC owns neck)
+head_joint_controller:
+  ros__parameters:
+    update_rate: 100
+    joints:
+      - neck_yaw_joint
+      - neck_pitch_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+    home_duration: 5.0
+    movej_duration: 5.0
+    hold_position_threshold: 0.1
+    home_1: [0.0, 0.0]
+    home_2: [0.0, 0.0]
+
+body_joint_controller:
+  ros__parameters:
+    update_rate: 100
+    joints:
+      - waist_yaw_joint
+      - waist_roll_joint
+      - waist_pitch_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+    home_duration: 5.0
+    movej_duration: 2.0
+    hold_position_threshold: 0.1
+    home_1: [0.0, 0.0, 0.0]
+    home_2: [0.0, 0.0, 0.0]
+    waist_lifting_enabled: false
+    waist_lifting_type: multi_joint
+    waist_lifting_default_parameter: [0.0, 0.5, 1.0]
+    waist_turning_default_parameter: [0.0, 0.5, 1.0]

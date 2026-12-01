@@ -1,9 +1,9 @@
-; RobotEra Xbot-L — upper-body + waist + head WBC (ocs2_wbc_controller / full_body.launch.py)
+; RobotEra Xbot-L — upper body WBC (ocs2_wbc_controller / full_body.launch.py)
 ; =============================================================================
-; Fixed base. State / input (18): [waist_roll | waist_yaw | left×7 | right×7 | neck_yaw | neck_pitch]
+; Fixed base. State / input (18): [waist×2 | left×7 | right×7 | neck×2]
 ; Weights aligned to fiveages_s2 fixed_base_v0_tcp.info (same 18-DoF layout).
 ; Default UI: 自由 (HM_DUAL_BODY_FREE, base auto-locks) + 注视 (HEAD_GAZE)
-; Pinocchio DFS: waist×2 | left×7 | right×7 | neck×2  → headInputStart 16
+; Pinocchio DFS (star1-like measured family): waist×2 | left×7 | right×7 | neck×2 → headInputStart 16
 
 model_information
 {

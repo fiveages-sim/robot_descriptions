@@ -97,3 +97,26 @@ Keep `fsm_default_humanoid_mode` consistent.
 - Joints listed as lift|L|R|head while Pinocchio was lift|head|L|R → wrong coupling.
 - Isaac convex/CoACD collision meshes briefly added then reverted; keep those out
   of the description PR unless asked.
+
+---
+
+## RobotEra L7 / STAR1 / Xbot-L (split_body + local EEF)
+
+Packages under `humanoid/RobotEra/`. Upper-body WBC peers; Pinocchio order
+**differs by robot** (measure; do not copy L7 `left|neck|right` onto star1).
+
+### split_body stack
+
+- Register `ocs2_arm_controller` **type** + parameter block; ship `config/ocs2/task.info`
+  (`baseFrame arm_base`, ee `*_hand_hand_ee_link`, 14-DOF initialState).
+- `robot.xacro` `topology:=dual` + arm macro `parent` (default torso). Planning
+  arms-scope injects dual. Stale `/tmp/ocs2_ros2/<robot>/planning_urdf/*.urdf`
+  after adding dual → clear before relaunch (otherwise Pinocchio still 19 DOF).
+
+### Local EEF (no flange)
+
+- Prefer package-local `xacro/eefs.xacro` with `XHand1 use_flange=false` →
+  `*_tcp` → `*_hand_hand_base`. Do not change `m6_ccs` for RobotEra-only mount.
+- Keep `left_hand_type` / `right_hand_type` properties in `robot.xacro` for
+  ros2_control hand interface xacro (same names formerly set by
+  `set_side_eef_types`).

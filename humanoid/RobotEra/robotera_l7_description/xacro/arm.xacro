@@ -1,16 +1,15 @@
 <?xml version="1.0"?>
-<!-- =================================================================================== -->
-<!-- |    RobotEra L7 arms — shared left meshes, right via scale="1 ${direction} 1"    | -->
-<!-- =================================================================================== -->
+
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="L7Arm" params="name direction:=1">
+  <xacro:macro name="L7Arm" params="name direction:=1 parent:='torso_base_link'">
+    <xacro:property name="PI" value="3.141592653589793"/>
     <xacro:property name="prefix" value="${name + '_' if name else ''}"/>
     <xacro:property name="mesh" value="file://$(find robotera_l7_description)/meshes/arm"/>
 
     <link name="${prefix}arm_flange_link"/>
     <joint name="${prefix}arm_flange_joint" type="fixed">
       <origin xyz="0 ${direction*0.112} 0.243"/>
-      <parent link="torso_base_link"/>
+      <parent link="${parent}"/>
       <child link="${prefix}arm_flange_link"/>
     </joint>
 
@@ -35,7 +34,6 @@
       </xacro:if>
     </link>
     <joint name="${prefix}arm_base_joint" type="fixed">
-      <origin xyz="0 0 0"/>
       <parent link="${prefix}arm_flange_link"/>
       <child link="${prefix}arm_base_link"/>
     </joint>
@@ -61,13 +59,12 @@
       </xacro:if>
     <xacro:if value="${'$(arg collider)' == 'simple'}">
       <collision>
-      <origin xyz="0 ${direction*0.11} -0.007" rpy="0 0 0"/>
+      <origin xyz="0 ${direction*0.11} -0.007"/>
       <geometry><box size="0.09 0.12 0.09"/></geometry>
     </collision>
     </xacro:if>
     </link>
     <joint name="${prefix}shoulder_pitch_joint" type="revolute">
-      <origin xyz="0 0 0"/>
       <parent link="${prefix}arm_base_link"/>
       <child link="${prefix}shoulder_pitch_link"/>
       <axis xyz="0 1 0"/>
@@ -133,7 +130,6 @@
       </xacro:if>
     </link>
     <joint name="${prefix}arm_yaw_joint" type="revolute">
-      <origin xyz="0 0 0"/>
       <parent link="${prefix}shoulder_roll_link"/>
       <child link="${prefix}arm_yaw_link"/>
       <axis xyz="0 0 1"/>
@@ -163,7 +159,7 @@
       </xacro:if>
     <xacro:if value="${'$(arg collider)' == 'simple'}">
       <collision>
-      <origin xyz="-0.005 0 -0.032" rpy="0 0 0"/>
+      <origin xyz="-0.005 0 -0.032"/>
       <geometry><box size="0.09 0.07 0.13"/></geometry>
       </collision>
     </xacro:if>
@@ -197,7 +193,7 @@
       </xacro:if>
     <xacro:if value="${'$(arg collider)' == 'simple'}">
       <collision>
-      <origin xyz="0 0 0.04800001" rpy="0 0 0"/>
+      <origin xyz="0 0 0.04800001"/>
       <geometry><box size="0.07 0.07 0.14"/></geometry>
     </collision>
     </xacro:if>
@@ -231,7 +227,6 @@
       </xacro:if>
     </link>
     <joint name="${prefix}wrist_pitch_joint" type="revolute">
-      <origin xyz="0 0 0"/>
       <parent link="${prefix}elbow_yaw_link"/>
       <child link="${prefix}wrist_pitch_link"/>
       <axis xyz="0 1 0"/>
@@ -259,7 +254,7 @@
       </xacro:if>
     <xacro:if value="${'$(arg collider)' == 'simple'}">
       <collision>
-        <origin xyz="0 0 -0.04989" rpy="0 0 0"/>
+        <origin xyz="0 0 -0.04989"/>
         <geometry>
           <cylinder radius="0.025" length="0.015"/>
         </geometry>
@@ -267,18 +262,18 @@
     </xacro:if>
     </link>
     <joint name="${prefix}wrist_roll_joint" type="revolute">
-      <origin xyz="0 0 0"/>
       <parent link="${prefix}wrist_pitch_link"/>
       <child link="${prefix}wrist_roll_link"/>
       <axis xyz="1 0 0"/>
       <limit lower="-1.57" upper="1.57" effort="35" velocity="4.19"/>
     </joint>
 
-    <link name="${prefix}hand_flange_link"/>
-    <joint name="${prefix}hand_flange_joint" type="fixed">
-      <origin xyz="0 0 -0.051" rpy="3.1415926 0 0"/>
+    <!-- Rx(π): distal -Z → tcp +Z. ±90° yaw: palms face body (pre-compensates eefs Rz(π)). -->
+    <link name="${prefix}tcp"/>
+    <joint name="${prefix}tcp_joint" type="fixed">
+      <origin xyz="0 0 -0.051" rpy="${PI} 0 ${direction * PI/2}"/>
       <parent link="${prefix}wrist_roll_link"/>
-      <child link="${prefix}hand_flange_link"/>
+      <child link="${prefix}tcp"/>
     </joint>
   </xacro:macro>
 </robot>

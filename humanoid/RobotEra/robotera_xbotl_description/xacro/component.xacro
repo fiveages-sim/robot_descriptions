@@ -6,32 +6,28 @@
   <xacro:arg name="type" default="upper"/>
   <xacro:arg name="isaac" default="false"/>
   <xacro:arg name="collider" default="simple"/>
-  <!-- eef: none = no hands (Isaac import / EE payload); xhand1 = include XHand1. -->
   <xacro:arg name="eef" default="xhand1"/>
   <xacro:arg name="eef_fixed_joints" default="false"/>
-  <xacro:property name="eef_fixed"
-                  value="${'$(arg eef_fixed_joints)'.lower() in ['1', 'true', 'yes', 'on']}"/>
-  <xacro:property name="include_hands"
-                  value="${'$(arg eef)' in ('xhand1', 'xhand')}"/>
+  <xacro:property name="hand_type"
+                  value="${'xhand1' if '$(arg eef)' in ('xhand1', 'xhand') else ''}"/>
 
   <xacro:include filename="$(find robotera_xbotl_description)/xacro/body.xacro"/>
   <xacro:include filename="$(find robotera_xbotl_description)/xacro/arm.xacro"/>
   <xacro:include filename="$(find robotera_xbotl_description)/xacro/leg.xacro"/>
-  <xacro:include filename="$(find robotera_xbotl_description)/xacro/hand.xacro"/>
+  <xacro:include filename="$(find robotera_xbotl_description)/xacro/eefs.xacro"/>
 
   <xacro:if value="${'$(arg type)' == 'upper' or '$(arg type)' == 'base'}">
     <xacro:XbotlBody isaac="$(arg isaac)" collider="$(arg collider)"/>
     <xacro:if value="${'$(arg type)' == 'upper'}">
       <xacro:XbotlArm name="left" direction="1" collider="$(arg collider)"/>
       <xacro:XbotlArm name="right" direction="-1" collider="$(arg collider)"/>
-      <xacro:if value="${include_hands}">
-        <xacro:XbotlLeftHand parent_link="left_wrist_yaw_link" fixed_joints="${eef_fixed}"/>
-        <xacro:XbotlRightHand parent_link="right_wrist_yaw_link" fixed_joints="${eef_fixed}"/>
-      </xacro:if>
+      <xacro:EndEffectors
+        eef_fixed_joints="$(arg eef_fixed_joints)"
+        left_hand_type="${hand_type}"
+        right_hand_type="${hand_type}"/>
     </xacro:if>
   </xacro:if>
 
-  <!-- Both legs on a stub waist_roll_link (Isaac Lower component / Assembler mount). -->
   <xacro:if value="${'$(arg type)' == 'lower'}">
     <link name="waist_roll_link">
       <inertial>
@@ -47,33 +43,45 @@
   <xacro:if value="${'$(arg type)' == 'left'}">
     <link name="torso_base_link"/>
     <xacro:XbotlArm name="left" direction="1" collider="$(arg collider)"/>
-    <xacro:XbotlLeftHand parent_link="left_wrist_yaw_link" fixed_joints="${eef_fixed}"/>
+    <xacro:SideEndEffector
+      side="left"
+      hand_type="${hand_type}"
+      eef_fixed_joints="$(arg eef_fixed_joints)"/>
   </xacro:if>
 
   <xacro:if value="${'$(arg type)' == 'right'}">
     <link name="torso_base_link"/>
     <xacro:XbotlArm name="right" direction="-1" collider="$(arg collider)"/>
-    <xacro:XbotlRightHand parent_link="right_wrist_yaw_link" fixed_joints="${eef_fixed}"/>
+    <xacro:SideEndEffector
+      side="right"
+      hand_type="${hand_type}"
+      eef_fixed_joints="$(arg eef_fixed_joints)"/>
   </xacro:if>
 
   <xacro:if value="${'$(arg type)' == 'left_hand'}">
     <link name="torso_base_link"/>
-    <link name="left_wrist_yaw_link"/>
-    <joint name="left_wrist_yaw_fixed" type="fixed">
+    <link name="left_tcp"/>
+    <joint name="left_tcp_fixed" type="fixed">
       <parent link="torso_base_link"/>
-      <child link="left_wrist_yaw_link"/>
+      <child link="left_tcp"/>
     </joint>
-    <xacro:XbotlLeftHand parent_link="left_wrist_yaw_link" fixed_joints="false"/>
+    <xacro:SideEndEffector
+      side="left"
+      hand_type="xhand1"
+      eef_fixed_joints="false"/>
   </xacro:if>
 
   <xacro:if value="${'$(arg type)' == 'right_hand'}">
     <link name="torso_base_link"/>
-    <link name="right_wrist_yaw_link"/>
-    <joint name="right_wrist_yaw_fixed" type="fixed">
+    <link name="right_tcp"/>
+    <joint name="right_tcp_fixed" type="fixed">
       <parent link="torso_base_link"/>
-      <child link="right_wrist_yaw_link"/>
+      <child link="right_tcp"/>
     </joint>
-    <xacro:XbotlRightHand parent_link="right_wrist_yaw_link" fixed_joints="false"/>
+    <xacro:SideEndEffector
+      side="right"
+      hand_type="xhand1"
+      eef_fixed_joints="false"/>
   </xacro:if>
 
   <xacro:if value="${'$(arg type)' == 'left_leg'}">

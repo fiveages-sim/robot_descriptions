@@ -26,7 +26,7 @@
     </xacro:if>
   </xacro:macro>
 
-  <xacro:macro name="XbotlArm" params="name direction:=1 collider:='simple'">
+  <xacro:macro name="XbotlArm" params="name direction:=1 collider:='simple' parent:='torso_base_link'">
     <xacro:property name="prefix" value="${name + '_' if name else ''}"/>
     <xacro:property name="mesh" value="file://$(find robotera_xbotl_description)/meshes/arm"/>
 
@@ -53,7 +53,7 @@
     </link>
     <joint name="${prefix}arm_base_joint" type="fixed">
       <origin xyz="0 0 0.2885" rpy="${direction*-1.5708} -1.5708 0"/>
-      <parent link="torso_base_link"/>
+      <parent link="${parent}"/>
       <child link="${prefix}arm_base_link"/>
     </joint>
 
@@ -232,7 +232,7 @@
           <mesh filename="${mesh}/wrist_yaw_link.glb"/>
         </geometry>
       </visual>
-      <!-- Flange disk at z≈0.115 toward arm_flange (z=0.1135). -->
+      <!-- Flange disk at z≈0.115 toward tcp (z=0.1135). -->
       <xacro:xbotl_arm_link_collision collider="${collider}"
         mesh="${mesh}/wrist_yaw_link.glb"
         xyz="0 0 0.115"
@@ -246,17 +246,18 @@
       <limit lower="-2.09" upper="2.09" effort="50" velocity="7"/>
     </joint>
 
-    <link name="${prefix}arm_flange_link"/>
-    <joint name="${prefix}arm_flange_fixed_joint" type="fixed">
-      <origin xyz="0.0 0 0.1135"/>
+    <!-- wrist_yaw +Z is distal. ±90° yaw: palms face body (pre-compensates eefs Rz(π)). -->
+    <link name="${prefix}tcp"/>
+    <joint name="${prefix}tcp_joint" type="fixed">
+      <origin xyz="0 0 0.1135" rpy="0 0 ${-direction * PI/2}"/>
       <parent link="${prefix}wrist_yaw_link"/>
-      <child link="${prefix}arm_flange_link"/>
+      <child link="${prefix}tcp"/>
     </joint>
 
     <link name="${prefix}arm_vr_ee"/>
     <joint name="${prefix}arm_vr_ee_fixed_joint" type="fixed">
-      <origin xyz="0.0 0.0 0.0" rpy="3.1415926 0.0 0.0"/>
-      <parent link="${prefix}arm_flange_link"/>
+      <origin rpy="${PI} 0 0"/>
+      <parent link="${prefix}tcp"/>
       <child link="${prefix}arm_vr_ee"/>
     </joint>
   </xacro:macro>
