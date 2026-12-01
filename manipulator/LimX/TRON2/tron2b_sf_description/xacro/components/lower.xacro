@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="Tron2BSFLeg" params="side parent">
+  <xacro:macro name="Tron2BSFLeg" params="side parent group:=''">
     <xacro:property name="is_left" value="${side == 'left'}" />
-    <xacro:property name="suffix" value="${'L' if is_left else 'R'}" />
+    <xacro:property name="suffix" value="${('L' if is_left else 'R') + group}" />
     <xacro:property name="direction" value="${1 if is_left else -1}" />
     <link name="proximal_pitch_${suffix}_Link">
       <inertial>

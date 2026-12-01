@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <!-- isaac:=true hides sensor_models camera meshes (Isaac asset import). -->
-  <xacro:macro name="Tron2BDachHead" params="parent isaac:=false">
+  <xacro:macro name="Tron2BDachHead" params="parent isaac:=false mount_xyz:='0.04656 9e-05 0.26115' mount_rpy:='0 0 0'">
     <link name="head_base_Link">
       <inertial>
         <origin xyz="-0.0094 0.0 0.0033" />
@@ -20,7 +20,7 @@
       </collision>
     </link>
     <joint name="head_base_Joint" type="fixed">
-      <origin xyz="0.04656 9e-05 0.26115" />
+      <origin xyz="${mount_xyz}" rpy="${mount_rpy}" />
       <parent link="${parent}" />
       <child link="head_base_Link" />
     </joint>
