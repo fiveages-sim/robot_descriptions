@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="Tron2BDasfTransition" params="parent child">
+    <link name="transition_upper_Link">
+      <inertial>
+        <origin xyz="-7.1264e-07 -4.2963e-08 -9.482e-09" />
+        <mass value="0.72114" />
+        <inertia ixx="0.0018072" ixy="-2.3681e-06" ixz="-1.9503e-09"
+                 iyy="0.0025368" iyz="4.2231e-10" izz="0.0036695" />
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dasf_description)/meshes/transition_humanoid_upperlink.glb" />
+        </geometry>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dasf_description)/meshes/transition_humanoid_upperlink.glb" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="transition_upper_Joint" type="fixed">
+      <parent link="${parent}" />
+      <child link="transition_upper_Link" />
+      <origin xyz="-0.00267 0 0.29115" />
+    </joint>
+    <joint name="upper_base_Joint" type="fixed">
+      <parent link="transition_upper_Link" />
+      <child link="${child}" />
+      <!-- Use DACH local axes for the reused upper torso, arms and sensors. -->
+      <origin xyz="0.00267 0 0.29115" rpy="${pi} 0 0" />
+    </joint>
+  </xacro:macro>
+</robot>

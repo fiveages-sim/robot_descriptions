@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
   <!-- Shared left/right arm (Taku/G1 style): name + direction:=±1 → prefix="${name}_". -->
-  <xacro:macro name="Tron2BDachArm" params="name parent direction:=1">
+  <xacro:macro name="Tron2BDachArm" params="name parent direction:=1 elbow_upper:=0">
     <xacro:property name="prefix" value="${name + '_' if name else ''}" />
 
     <link name="${prefix}proximal_pitch_Link">
@@ -125,7 +125,7 @@
       <parent link="${prefix}proximal_yaw_Link" />
       <child link="${prefix}elbow_Link" />
       <axis xyz="0.0 1.0 0.0" />
-      <limit lower="${-5*pi/6}" upper="0" effort="70.0" velocity="16.3363" />
+      <limit lower="${-5*pi/6}" upper="${elbow_upper}" effort="70.0" velocity="16.3363" />
     </joint>
 
     <link name="${prefix}wrist_yaw_Link">

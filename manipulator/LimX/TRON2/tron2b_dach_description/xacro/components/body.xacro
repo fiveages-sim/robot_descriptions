@@ -3,8 +3,8 @@
   <xacro:include filename="base.xacro" />
 
   <!-- isaac:=true hides sensor_models camera meshes (Isaac asset import). -->
-  <xacro:macro name="Tron2BDachBody" params="isaac:=false include_dach_base:=true">
-    <link name="base_link">
+  <xacro:macro name="Tron2BDachBody" params="isaac:=false include_dach_base:=true prefix:='' imu_parent:=''">
+    <link name="${prefix}base_link">
       <inertial>
         <origin xyz="0.00241 -0.00022 0.11116" />
         <mass value="13.4" />
@@ -22,15 +22,15 @@
         </geometry>
       </collision>
     </link>
-    <link name="base_imu">
+    <link name="${prefix}base_imu">
       <inertial>
         <mass value="0.001" />
         <inertia ixx="1e-08" ixy="0.0" ixz="0.0" iyy="1e-08" iyz="0.0" izz="1e-08" />
       </inertial>
     </link>
-    <joint name="base_imu_Joint" type="fixed">
-      <parent link="base_link" />
-      <child link="base_imu" />
+    <joint name="${prefix}base_imu_Joint" type="fixed">
+      <parent link="${imu_parent or prefix + 'base_link'}" />
+      <child link="${prefix}base_imu" />
     </joint>
     <xacro:if value="${include_dach_base}">
       <xacro:Tron2BDachBase />
@@ -39,7 +39,7 @@
          (xyz 0.0968 0.01759 -0.00409, rpy 0 2.7227136331 0) × optical (rpy -π/2 0 -π/2).
          Visual origin restores the old base_link mesh pose into this optical frame
          (d435.glb was never optical-aligned on this robot). -->
-    <link name="body_camera">
+    <link name="${prefix}body_camera">
       <inertial>
         <mass value="0.001" />
         <inertia ixx="1e-07" ixy="0.0" ixz="0.0" iyy="1e-07" iyz="0.0" izz="1e-07" />
@@ -53,10 +53,10 @@
         </visual>
       </xacro:unless>
     </link>
-    <joint name="body_camera_joint" type="fixed">
+    <joint name="${prefix}body_camera_joint" type="fixed">
       <origin xyz="0.0968 0.01759 -0.00409" rpy="${19*pi/30} 0 ${-pi/2}" />
-      <parent link="base_link" />
-      <child link="body_camera" />
+      <parent link="${prefix}base_link" />
+      <child link="${prefix}body_camera" />
     </joint>
   </xacro:macro>
 </robot>

@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<robot name="tron2b_dasf2" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="isaac" default="false" />
+  <xacro:arg name="eef_fixed_joints" default="true" />
+
+  <xacro:include filename="$(find tron2b_dach_description)/xacro/components/body.xacro" />
+  <xacro:include filename="$(find tron2b_dach_description)/xacro/components/head.xacro" />
+  <xacro:include filename="$(find tron2b_dach_description)/xacro/components/arm.xacro" />
+  <xacro:include filename="$(find tron2b_dach_description)/xacro/components/gripper.xacro" />
+  <xacro:include filename="$(find tron2b_sf_description)/xacro/components/lower.xacro" />
+  <xacro:include filename="components/transition.xacro" />
+
+  <!-- Keep the vendor assembly frames and mount the shared torso in its own axes. -->
+  <xacro:macro name="Tron2BDasf2Torso" params="frame prefix roll pitch">
+    <xacro:Tron2BDachBody isaac="$(arg isaac)" include_dach_base="false"
+                         prefix="${prefix}" imu_parent="${frame}" />
+    <joint name="${prefix}torso_mount" type="fixed">
+      <parent link="${frame}" />
+      <child link="${prefix}base_link" />
+      <origin xyz="0 0 0" rpy="${roll} ${pitch} 0" />
+    </joint>
+  </xacro:macro>
+
+  <link name="base_link" />
+  <xacro:Tron2BDasf2Transitions />
+  <xacro:Tron2BDasf2Torso frame="base_link" prefix="front_" roll="0" pitch="${-pi/2}" />
+  <xacro:Tron2BDasf2Torso frame="back_base_frame" prefix="back_" roll="${pi}" pitch="${-pi/2}" />
+  <xacro:Tron2BDasf2Torso frame="upper_base_frame" prefix="upper_" roll="${pi}" pitch="0" />
+
+  <xacro:Tron2BSFLeg side="left" parent="front_base_link" group="_F" />
+  <xacro:Tron2BSFLeg side="right" parent="front_base_link" group="_F" />
+  <xacro:Tron2BSFLeg side="left" parent="back_base_link" group="_B" />
+  <xacro:Tron2BSFLeg side="right" parent="back_base_link" group="_B" />
+
+  <xacro:Tron2BDachArm name="left" parent="upper_base_link" direction="1" elbow_upper="${pi/6}" />
+  <xacro:Tron2BDachGripper name="left" parent="left_wrist_roll_Link" direction="1"
+                         fixed_joints="$(arg eef_fixed_joints)" />
+  <xacro:Tron2BDachArm name="right" parent="upper_base_link" direction="-1" elbow_upper="${pi/6}" />
+  <xacro:Tron2BDachGripper name="right" parent="right_wrist_roll_Link" direction="-1"
+                         fixed_joints="$(arg eef_fixed_joints)" />
+  <xacro:Tron2BDachHead parent="upper_base_frame" isaac="$(arg isaac)"
+                      mount_xyz="0.04656 0.00009 0.018" />
+</robot>

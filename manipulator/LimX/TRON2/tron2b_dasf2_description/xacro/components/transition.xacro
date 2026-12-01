@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="Tron2BDasf2Transitions">
+    <link name="transition_middle_Link">
+      <inertial>
+        <origin xyz="-0.001509 0.0 0.024302" rpy="0.0 0.0 0.0" />
+        <mass value="1.479" />
+        <inertia ixx="0.010786441" ixy="-7e-09" ixz="0.000116506" iyy="0.017090695" iyz="1e-09" izz="0.01430811" />
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dasf2_description)/meshes/transition_centaur_rearlink.glb" />
+        </geometry>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dasf2_description)/meshes/transition_centaur_rearlink.glb" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="transition_middle_Joint" type="fixed">
+      <origin xyz="-0.39115 0.0 -0.00492" rpy="0.0 0.0 0.0" />
+      <parent link="base_link" />
+      <child link="transition_middle_Link" />
+    </joint>
+    <link name="back_base_frame" />
+    <joint name="back_base_Joint" type="fixed">
+      <origin xyz="-0.39115 0.0 0.00492" rpy="0.0 0.0 0.0" />
+      <parent link="transition_middle_Link" />
+      <child link="back_base_frame" />
+    </joint>
+    <link name="transition_upper_Link">
+      <inertial>
+        <origin xyz="-0.003528 0.0 -0.002883" rpy="0.0 0.0 0.0" />
+        <mass value="2.25" />
+        <inertia ixx="0.01399464" ixy="5.1e-08" ixz="0.000219698" iyy="0.018011326" iyz="8e-09" izz="0.017872235" />
+      </inertial>
+      <visual>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dasf2_description)/meshes/transition_centaur_upperlink.glb" />
+        </geometry>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="file://$(find tron2b_dasf2_description)/meshes/transition_centaur_upperlink.glb" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="transition_upper_Joint" type="fixed">
+      <origin xyz="-0.10077 0.0 0.24258" rpy="0.0 0.0 0.0" />
+      <parent link="base_link" />
+      <child link="transition_upper_Link" />
+    </joint>
+    <link name="upper_base_frame" />
+    <joint name="upper_base_Joint" type="fixed">
+      <origin xyz="-8e-05 0.0 0.34465" rpy="0.0 0.0 0.0" />
+      <parent link="transition_upper_Link" />
+      <child link="upper_base_frame" />
+    </joint>
+  </xacro:macro>
+</robot>
