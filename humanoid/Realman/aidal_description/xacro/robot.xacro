@@ -1,12 +1,16 @@
 <?xml version="1.0"?>
 <robot name="RealMan_AIDAL" xmlns:xacro="http://ros.org/wiki/xacro">
-	<xacro:arg name="type" default="empty"/>
+	<!-- AIDAL 常驻 Inspire EG2-4C2：默认带夹爪，type:=empty 才退回无夹爪素体。
+	     key 与 USD EE_Left/EE_Right 变体一致，用 eg2_4c2。 -->
+	<xacro:arg name="type" default="eg2_4c2"/>
 	<xacro:arg name="joints_movable" default="false"/>
 	<xacro:property name="PI" value="3.1415926535897931"/>
 
 	<xacro:property name="type_arg" value="$(arg type)"/>
+	<!-- 允许 eg2-4c2 / EG2-4C2 / eg2_4c2 三种写法（Launch / USD EE 变体 / 手写）。 -->
+	<xacro:property name="type_arg_norm" value="${str(type_arg).strip().lower().replace('_', '-')}"/>
 	<xacro:property name="selected_gripper_type" value="empty"/>
-	<xacro:if value="${type_arg == 'eg2-4c2'}">
+	<xacro:if value="${type_arg_norm == 'eg2-4c2'}">
 		<xacro:property name="selected_gripper_type" value="EG2-4C2"/>
 	</xacro:if>
 

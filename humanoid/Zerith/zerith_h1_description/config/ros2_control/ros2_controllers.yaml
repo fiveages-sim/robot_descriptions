@@ -9,7 +9,7 @@
 
 controller_manager:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -35,8 +35,8 @@ controller_manager:
 # full_body.launch.py — virtual diff chassis + body + dual 7-DOF + head
 ocs2_wbc_controller:
   ros__parameters:
-    update_rate: 100  # Hz
-    mpc_frequency: 50
+    update_rate: 500  # Hz
+    mpc_frequency: 100
     info_file_name: mobile_base_tcp
     robot_name: zerith_h1
     fsm_default_humanoid_mode: HM_DUAL_RELATIVE_MOBILE_BASE
@@ -105,8 +105,8 @@ ocs2_wbc_controller:
 
 ocs2_arm_controller:
   ros__parameters:
-    update_rate: 100  # Hz
-    mpc_frequency: 50
+    update_rate: 500  # Hz
+    mpc_frequency: 100
     info_file_name: task
     joints:
       - left_joint1
@@ -151,7 +151,7 @@ ocs2_arm_controller:
 
 body_joint_controller:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
     joints:
       - body_joint1
       - body_joint2
@@ -185,7 +185,7 @@ body_joint_controller:
 
 head_joint_controller:
   ros__parameters:
-    update_rate: 100  # Hz
+    update_rate: 500  # Hz
     joints:
       - head_joint1
       - head_joint2

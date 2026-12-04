@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <robot name="RealMan_AIDAL" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <xacro:arg name="type" default="empty"/>
+  <!-- 与 xacro/robot.xacro 保持一致：默认 EG2-4C2，支持大小写/下划线写法。 -->
+  <xacro:arg name="type" default="eg2_4c2"/>
   <xacro:arg name="ros2_control_hardware_type" default="mock_components"/>
   <xacro:arg name="joints_movable" default="false"/>
 
@@ -9,22 +10,13 @@
   <xacro:include filename="$(find aidal_description)/xacro/ros2_control/body.xacro"/>
   <xacro:include filename="$(find rm75_description)/xacro/ros2_control/arm.xacro"/>
   <xacro:include filename="$(find inspire_description)/xacro/ros2_control/EG2-4C2.xacro"/>
+  <xacro:include filename="$(find robot_common_launch)/xacro/ros2_control/simulation_hardware.xacro"/>
 
   <ros2_control name="aidal_system" type="system">
+    <!-- gz | mock_components | isaac | isaac_sim | motrix_sim
+         Isaac 进程内 CM 用 isaac_sim → isaacsim_ros2_control/IsaacSimSystem。 -->
     <hardware>
-      <xacro:if value="${'$(arg ros2_control_hardware_type)' == 'gz'}">
-        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
-      </xacro:if>
-      <xacro:if value="${'$(arg ros2_control_hardware_type)' == 'mock_components'}">
-        <plugin>mock_components/GenericSystem</plugin>
-      </xacro:if>
-      <xacro:if value="${'$(arg ros2_control_hardware_type)' == 'isaac'}">
-        <plugin>topic_based_ros2_control/TopicBasedSystem</plugin>
-        <param name="joint_commands_topic">/isaac/joint_command</param>
-        <param name="joint_states_topic">/isaac/joint_states</param>
-        <param name="sum_wrapped_joint_states">false</param>
-        <param name="initialize_commands_from_state">true</param>
-      </xacro:if>
+      <xacro:simulation_hardware_plugin hardware_type="$(arg ros2_control_hardware_type)"/>
     </hardware>
 
     <xacro:aidal_body_interfaces/>
@@ -41,7 +33,7 @@
   <xacro:if value="$(arg gazebo)">
     <gazebo>
       <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
-        <parameters>$(find aidal_description)/config/ros2_control/ros2_controllers.yaml</parameters>
+        <parameters>$(find aidal_description)/config/ros2_control/common.yaml</parameters>
       </plugin>
     </gazebo>
   </xacro:if>

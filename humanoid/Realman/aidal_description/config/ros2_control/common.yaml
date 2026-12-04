@@ -1,0 +1,138 @@
+# AIDAL 共享 ros2_control 配置（按 G2 / Luna 的 common.yaml + <eef>.yaml 约定）。
+#
+# full_body : ocs2_wbc_controller + mobile_base_tcp.info
+#             [lift_joint | head×2 | left×7 | right×7] = 17
+# split_body: ocs2_arm_controller + fixed_base.info（升降 + 双臂）
+#
+# 夹爪控制器不在这里：它们属于具体末端，由 config/ros2_control/<eef>.yaml
+# 提供（当前只有 eg2-4c2.yaml）。type:=empty 时不加载任何夹爪控制器。
+
+controller_manager:
+  ros__parameters:
+    update_rate: 500  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    ocs2_arm_controller:
+      type: ocs2_arm_controller/Ocs2ArmController
+
+    ocs2_wbc_controller:
+      type: ocs2_wbc_controller/Ocs2WbcController
+
+    head_joint_controller:
+      type: basic_joint_controller/BasicJointController
+
+ocs2_arm_controller:
+  ros__parameters:
+    update_rate: 500  # Hz
+    mpc_frequency: 100
+    info_file_name: fixed_base
+    joints:
+      - lift_joint
+      - left_joint1
+      - left_joint2
+      - left_joint3
+      - left_joint4
+      - left_joint5
+      - left_joint6
+      - left_joint7
+      - right_joint1
+      - right_joint2
+      - right_joint3
+      - right_joint4
+      - right_joint5
+      - right_joint6
+      - right_joint7
+
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+
+    robot_name: aidal
+    home_duration: 2.0
+    home_1: [
+      0.75,
+      0.0, -1.8708, 1.5708, 1.5708, 0.0, 0.0, 3.1415,
+      0.0, 1.8708, -1.5708, -1.5708,  0.0, 0.0, 0.0
+    ]
+    home_2: [
+      0.5,
+      0.0, -2.0, 0.0, -0.7, -1.5708, 0.0, 0.0,
+      0.0, 2.0, 0.0, 0.7, -1.5708, 0.0, 0.0
+    ]
+    home_3: [
+      0.0,
+      0.0, 0.7, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, -0.7, 0.0, 0.0, 0.0, 0.0, 0.0
+    ]
+
+# full_body: Woosh AGV (差速) + 升降 + 双臂 + 头，见 config/ocs2/mobile_base_tcp.info。
+# 关节顺序必须与 planning URDF 的 Pinocchio DFS 一致：
+#   [lift_joint | head_joint1 | head_joint2 | left×7 | right×7] = 17
+ocs2_wbc_controller:
+  ros__parameters:
+    update_rate: 500  # Hz
+    mpc_frequency: 100
+    info_file_name: mobile_base_tcp
+    joints:
+      - lift_joint
+      - head_joint1
+      - head_joint2
+      - left_joint1
+      - left_joint2
+      - left_joint3
+      - left_joint4
+      - left_joint5
+      - left_joint6
+      - left_joint7
+      - right_joint1
+      - right_joint2
+      - right_joint3
+      - right_joint4
+      - right_joint5
+      - right_joint6
+      - right_joint7
+
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+
+    robot_name: aidal
+    home_duration: 2.0
+    home_1: [
+      0.75, 0.0, 0.0,
+      0.0, -1.8708, 1.5708, 1.5708, 0.0, 0.0, 3.1415,
+      0.0, 1.8708, -1.5708, -1.5708, 0.0, 0.0, 0.0
+    ]
+    home_2: [
+      0.5, 0.0, 0.0,
+      0.0, -2.0, 0.0, -0.7, -1.5708, 0.0, 0.0,
+      0.0, 2.0, 0.0, 0.7, -1.5708, 0.0, 0.0
+    ]
+    home_3: [
+      0.0, 0.0, 0.0,
+      0.0, 0.7, 0.0, 0.0, 0.0, 0.0, 0.0,
+      0.0, -0.7, 0.0, 0.0, 0.0, 0.0, 0.0
+    ]
+
+head_joint_controller:
+  ros__parameters:
+    update_rate: 500  # Hz
+    joints:
+      - head_joint1
+      - head_joint2
+
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+
+    home_1: [0.0, 0.0]
+    home_2: [0.0, -0.1]
+    home_duration: 2.0
+    movej_duration: 2.0
+    hold_position_threshold: 0.1

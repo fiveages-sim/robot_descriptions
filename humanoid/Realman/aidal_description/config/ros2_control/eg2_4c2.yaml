@@ -1,0 +1,32 @@
+# Inspire EG2-4C2（AIDAL 常驻夹爪）的 ros2_control 配置。
+#
+# 约定（见 robot_common_launch/robot_utils.load_robot_config）：
+#   - 生效配置 = config/ros2_control/common.yaml + 本文件
+#   - 本文件名必须等于 USD EE 变体 / xacro type 的 key（eg2_4c2）
+#   - 传 type:=EG2-4C2 / eg2-4c2 时 xacro 会归一化，但配置文件查找用的是原始 key，
+#     所以机器人侧统一用 eg2_4c2（USD EE_Left/EE_Right = eg2_4c2）。
+#
+# 关节名与 inspire_description/xacro/EG2-4C2.xacro 一致：
+#   {side}_gripper_joint / {side}_left_inner_joint / {side}_right_inner_joint /
+#   {side}_right_outer_joint / {side}_left_pad_joint / {side}_right_pad_joint
+# 只有 gripper_joint 可命令，其余 5 个跟随（适配器把位置/速度/力矩全部上报）。
+
+controller_manager:
+  ros__parameters:
+    left_gripper_controller:
+      type: adaptive_gripper_controller/AdaptiveGripperController
+
+    right_gripper_controller:
+      type: adaptive_gripper_controller/AdaptiveGripperController
+
+left_gripper_controller:
+  ros__parameters:
+    joint: left_gripper_joint
+    force_feedback_ratio: 0.1
+    force_threshold: 50.0
+
+right_gripper_controller:
+  ros__parameters:
+    joint: right_gripper_joint
+    force_feedback_ratio: 0.1
+    force_threshold: 50.0
