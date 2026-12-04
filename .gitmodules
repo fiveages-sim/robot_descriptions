@@ -53,3 +53,6 @@
 [submodule "manipulator/HighTorque"]
 	path = manipulator/HighTorque
 	url = git@github.com:fiveages-sim/robot-descriptions-ht.git
+[submodule "humanoid/Unitree"]
+	path = humanoid/Unitree
+	url = git@github.com:fiveages-sim/robot-descriptions-unitree.git
