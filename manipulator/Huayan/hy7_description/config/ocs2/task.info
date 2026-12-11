@@ -1,0 +1,232 @@
+; HY7 left/right fixed-base fourteen-axis MOCK DEMO, not hardware tuning.
+; Solver settings and cost weights adapted from CARM D3 config/ocs2/single.info.
+; Frames and joint dimensions come from HY7; initialState matches the configured hanging pose.
+; Velocity soft bounds follow local CARM D3: joints 1-2 +/-4.2, joints 3-7 +/-3.14 rad/s.
+; These are reference simulation settings, NOT HY7 manufacturer ratings.
+; ros2_control simulation model uses the CARM D3 model limit of 6.28 rad/s.
+; robot model meta-information
+model_information
+{
+    manipulatorModelType    0
+    baseFrame               "base_link"
+    eeFrame                 "left_eef"
+    eeFrame1                "right_eef"
+
+    removeJoints
+    {
+    }
+}
+
+model_settings
+{
+    ; usePreComputation: true = 提前缓存 Pinocchio 中间量
+    usePreComputation       true
+
+    ; recompileLibraries: true = 每次启动重新生成 CppAD 动态库
+    recompileLibraries      false
+}
+
+ddp
+{
+    algorithm                       SLQ
+
+    nThreads                        2
+    threadPriority                  0
+
+    maxNumIterations                1
+    minRelCost                      0.1
+    constraintTolerance             1e-3
+
+    displayInfo                     false
+    displayShortSummary             false
+    checkNumericalStability         false
+    debugPrintRollout               false
+    debugCaching                    false
+
+    AbsTolODE                       1e-5
+    RelTolODE                       1e-3
+    maxNumStepsPerSecond            100000
+    timeStep                        1e-3
+    backwardPassIntegratorType      ODE45
+
+    constraintPenaltyInitialValue   20.0
+    constraintPenaltyIncreaseRate   2.0
+
+    preComputeRiccatiTerms          true
+
+    useFeedbackPolicy               false
+
+    strategy                        LINE_SEARCH
+    lineSearch
+    {
+        minStepLength                   1e-2
+        maxStepLength                   1.0
+        hessianCorrectionStrategy       DIAGONAL_SHIFT
+        hessianCorrectionMultiple       1e-3
+    }
+}
+
+mpc
+{
+    timeHorizon                     1.0     ; [s] 保留精定位配置的预测时域
+    solutionTimeWindow              0.2     ; [s]
+    coldStart                       false
+
+    debugPrint                      false
+
+    ; 独立 MPC/MRT 节点的期望频率；控制器实际频率由 ROS 参数
+    ; mpc_frequency / update_rate 决定，不能仅依据本节判断实际运行频率。
+    mpcDesiredFrequency             50     ; [Hz]
+    mrtDesiredFrequency             100     ; [Hz]
+}
+
+rollout
+{
+    AbsTolODE                       1e-5
+    RelTolODE                       1e-3
+    timeStep                        1e-2
+    integratorType                  ODE45
+    maxNumStepsPerSecond            100000
+    checkNumericalStability         false
+}
+
+; 初始化值；在线控制使用实际关节观测。
+initialState
+{
+    arm
+    {
+            (0,0)    0.0    ; left_joint1
+            (1,0)    1.5707963267948966    ; left_joint2
+            (2,0)    0.0    ; left_joint3
+            (3,0)    0.0    ; left_joint4
+            (4,0)    3.141592653589793    ; left_joint5: small wrist cap faces inward
+            (5,0)    0.0    ; left_joint6
+            (6,0)    0.0    ; left_joint7
+            (7,0)    0.0    ; right_joint1
+            (8,0)    -1.5707963267948966    ; right_joint2
+            (9,0)    0.0    ; right_joint3
+            (10,0)    0.0    ; right_joint4
+            (11,0)    0.0    ; right_joint5: small wrist cap faces inward
+            (12,0)    0.0    ; right_joint6
+            (13,0)    0.0    ; right_joint7
+    }
+}
+
+; R 为 14x14 正对角矩阵，实际速度偏差权重 = scaling * 对角值。
+inputCost
+{
+    R
+    {
+        arm
+        {
+            scaling 5e-2
+
+            (0,0)    0.5    ; left_joint1
+            (1,1)    0.5    ; left_joint2
+            (2,2)    0.5    ; left_joint3
+            (3,3)    0.5    ; left_joint4
+            (4,4)    0.1    ; left_joint5
+            (5,5)    0.1    ; left_joint6
+            (6,6)    0.1    ; left_joint7
+            (7,7)    0.5    ; right_joint1
+            (8,8)    0.5    ; right_joint2
+            (9,9)    0.5    ; right_joint3
+            (10,10)    0.5    ; right_joint4
+            (11,11)    0.1    ; right_joint5
+            (12,12)    0.1    ; right_joint6
+            (13,13)    0.1    ; right_joint7
+        }
+    }
+}
+
+endEffector
+{
+    dualArmMode true
+    leftArm { muPosition 10.0  muOrientation 5.0 }
+    rightArm { muPosition 10.0  muOrientation 5.0 }
+}
+
+finalEndEffector
+{
+    dualArmMode true
+    leftArm { muPosition 10.0  muOrientation 5.0 }
+    rightArm { muPosition 10.0  muOrientation 5.0 }
+}
+
+; 关节位置限位来自厂家原始 URDF，以松弛障碍函数软惩罚实现。
+; joint4 retains axis -Z and source limits [-0.7854, 1.9199] rad.
+; TCP >=2 m/s is advertised performance, not a joint velocity bound.
+jointPositionLimits
+{
+    activate                        true
+    mu                              1e-3
+    delta                           1e-3
+}
+
+; 速度上下限为 14 维列向量 (i,0)，以软惩罚实现，并非硬裁剪。
+jointVelocityLimits
+{
+    mu                              1e-2
+    delta                           1e-3
+
+    lowerBound
+    {
+        arm
+        {
+            (0,0)    -4.2    ; left_joint1
+            (1,0)    -4.2    ; left_joint2
+            (2,0)    -3.14    ; left_joint3
+            (3,0)    -3.14    ; left_joint4
+            (4,0)    -3.14    ; left_joint5
+            (5,0)    -3.14    ; left_joint6
+            (6,0)    -3.14    ; left_joint7
+            (7,0)    -4.2    ; right_joint1
+            (8,0)    -4.2    ; right_joint2
+            (9,0)    -3.14    ; right_joint3
+            (10,0)    -3.14    ; right_joint4
+            (11,0)    -3.14    ; right_joint5
+            (12,0)    -3.14    ; right_joint6
+            (13,0)    -3.14    ; right_joint7
+        }
+    }
+
+    upperBound
+    {
+        arm
+        {
+            (0,0)    4.2    ; left_joint1
+            (1,0)    4.2    ; left_joint2
+            (2,0)    3.14    ; left_joint3
+            (3,0)    3.14    ; left_joint4
+            (4,0)    3.14    ; left_joint5
+            (5,0)    3.14    ; left_joint6
+            (6,0)    3.14    ; left_joint7
+            (7,0)    4.2    ; right_joint1
+            (8,0)    4.2    ; right_joint2
+            (9,0)    3.14    ; right_joint3
+            (10,0)    3.14    ; right_joint4
+            (11,0)    3.14    ; right_joint5
+            (12,0)    3.14    ; right_joint6
+            (13,0)    3.14    ; right_joint7
+        }
+    }
+}
+
+; HY7 shared meshes are an approximate right-arm geometry.
+; Self-collision is disabled in this mock demonstration until collision pairs are validated.
+selfCollision
+{
+    activate                        false
+
+    mu                              1e-3
+    delta                           1e-2
+    minimumDistance                 0.005
+
+    collisionObjectPairs
+    {
+    }
+
+    collisionLinkPairs
+    {
+    }
+}

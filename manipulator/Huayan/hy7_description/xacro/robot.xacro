@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<robot name="hy7" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="type" default="dual"/>
+  <xacro:arg name="variant" default=""/>
+  <xacro:if value="${'$(arg variant)' not in ['', 'single']}">${xacro.fatal('HY7 variant must be empty or single.')}</xacro:if>
+  <xacro:arg name="simulation_velocity_limit" default="0"/>
+  <xacro:property name="type_arg" value="$(arg type)"/>
+  <xacro:property name="arm_config" value="${type_arg if type_arg in ['left', 'right'] else 'dual'}"/>
+  <xacro:if value="${type_arg not in ['dual', 'left', 'right', 'none']}">
+    ${xacro.fatal('HY7 type must be dual, left, right or none (bare dual flanges).')}
+  </xacro:if>
+  <xacro:arg name="left_type" default="none"/>
+  <xacro:arg name="right_type" default="none"/>
+  <xacro:arg name="ft" default="none"/>
+  <xacro:arg name="left_ft" default="none"/>
+  <xacro:arg name="right_ft" default="none"/>
+  <xacro:if value="${'$(arg left_type)' not in ['', 'none'] or '$(arg right_type)' not in ['', 'none'] or '$(arg ft)' not in ['', 'none'] or '$(arg left_ft)' not in ['', 'none'] or '$(arg right_ft)' not in ['', 'none']}">
+    ${xacro.fatal('HY7 currently provides bare end_link/eef frames only; no gripper or external FT model is supplied.')}
+  </xacro:if>
+  <xacro:arg name="tcp_offset_xyz" default=""/>
+  <xacro:arg name="tcp_offset_rpy" default=""/>
+  <xacro:arg name="left_tcp_offset_xyz" default=""/>
+  <xacro:arg name="left_tcp_offset_rpy" default=""/>
+  <xacro:arg name="right_tcp_offset_xyz" default=""/>
+  <xacro:arg name="right_tcp_offset_rpy" default=""/>
+  <xacro:if value="${bool('$(arg tcp_offset_xyz)' or '$(arg tcp_offset_rpy)' or '$(arg left_tcp_offset_xyz)' or '$(arg left_tcp_offset_rpy)' or '$(arg right_tcp_offset_xyz)' or '$(arg right_tcp_offset_rpy)')}">
+    ${xacro.fatal('HY7 eef is fixed to manufacturer end_link; common TCP offsets are not implemented.')}
+  </xacro:if>
+  <xacro:include filename="arm.xacro"/>
+  <xacro:include filename="eef.xacro"/>
+  <xacro:macro name="HY7AssemblyArm" params="name:='' direction:=1">
+    <xacro:HY7Arm name="${name}" direction="${direction}" velocity_limit="$(arg simulation_velocity_limit)"/>
+    <xacro:HY7EndEffector name="${name}"/>
+  </xacro:macro>
+  <xacro:if value="${arm_config == 'left'}"><xacro:HY7AssemblyArm/></xacro:if>
+  <xacro:if value="${arm_config == 'right'}"><xacro:HY7AssemblyArm direction="-1"/></xacro:if>
+  <xacro:if value="${arm_config == 'dual'}">
+    <link name="base_link">
+      <visual><geometry><mesh filename="package://hy7_description/meshes/body.glb"/></geometry></visual>
+    </link>
+    <xacro:HY7AssemblyArm name="left"/>
+    <xacro:HY7AssemblyArm name="right" direction="-1"/>
+    <xacro:macro name="HY7ArmMount" params="side direction">
+      <joint name="${side}_arm_base_joint" type="fixed">
+        <parent link="base_link"/><child link="${side}_base_link"/>
+        <origin xyz="0 ${direction * 0.12} 1.3" rpy="0 ${pi / 2} ${direction * pi / 2}"/>
+      </joint>
+    </xacro:macro>
+    <xacro:HY7ArmMount side="left" direction="1"/><xacro:HY7ArmMount side="right" direction="-1"/>
+  </xacro:if>
+</robot>

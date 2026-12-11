@@ -1,0 +1,234 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Manufacturer-derived HY7 arm; left meshes shared by both sides; joint parameters retained from source URDF. -->
+  <xacro:macro name="HY7Arm" params="name:='' direction:=1 velocity_limit:=0">
+    <xacro:if value="${direction not in [1, -1]}">${xacro.fatal('HY7Arm direction must be 1 (left) or -1 (right)')}</xacro:if>
+    <xacro:property name="prefix" value="${name + '_' if name else ''}" />
+    <link name="${prefix}base_link">
+      <inertial>
+        <origin xyz="${'5.79620069003639E-07 5.36795092875852E-07 0.063000305568285' if direction == 1 else '-5.79745286471978E-07 -5.36776606344103E-07 0.0630003055342215'}" rpy="0 0 0" />
+        <mass value="${'1.12495367321683' if direction == 1 else '1.12495366925771'}" />
+        <inertia ixx="${'0.00254041853995912' if direction == 1 else '0.00254041853649081'}" ixy="${'9.71384637084027E-10' if direction == 1 else '9.71108973942501E-10'}" ixz="${'1.89728203395281E-08' if direction == 1 else '-1.89714100939554E-08'}" iyy="${'0.00254012417656427' if direction == 1 else '0.00254012416760073'}" iyz="${'-1.53483287412518E-08' if direction == 1 else '1.53482422329187E-08'}" izz="${'0.0021107165602975' if direction == 1 else '0.00211071655431168'}" />
+      </inertial>
+      <visual>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/base_link.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/base_link.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </collision>
+    </link>
+    <link name="${prefix}link1">
+      <inertial>
+        <origin xyz="${'3.88843681747818E-05 -0.000124936004189141 0.19755166478307' if direction == 1 else '-3.86795609793322E-05 0.000124934261184734 0.197551658456824'}" rpy="0 0 0" />
+        <mass value="${'0.670988791635573' if direction == 1 else '0.670988881496372'}" />
+        <inertia ixx="${'0.00124672781111191' if direction == 1 else '0.00124672913826549'}" ixy="${'-1.0425949751105E-08' if direction == 1 else '-7.80106684268979E-09'}" ixz="${'8.22431640045104E-07' if direction == 1 else '-8.19634259790043E-07'}" iyy="${'0.00148730451344412' if direction == 1 else '0.001487306331835'}" iyz="${'1.60238559071635E-06' if direction == 1 else '-1.60296032858804E-06'}" izz="${'0.000704032388523668' if direction == 1 else '0.000704034052560618'}" />
+      </inertial>
+      <visual>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link1.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link1.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}joint1" type="revolute">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <parent link="${prefix}base_link" />
+      <child link="${prefix}link1" />
+      <axis xyz="0 0 1" />
+      <limit lower="-6.2832" upper="6.2832" effort="0" velocity="${velocity_limit if velocity_limit &gt; 0 else 0}" />
+    </joint>
+    <link name="${prefix}link2">
+      <inertial>
+        <origin xyz="${'2.06685379232699E-06 0.0428693187804729 0.00113060518743838' if direction == 1 else '-2.08593541101143E-06 -0.0428683834589996 0.00113001977926894'}" rpy="0 0 0" />
+        <mass value="${'1.45418805410904' if direction == 1 else '1.45423233238362'}" />
+        <inertia ixx="${'0.00454424244220066' if direction == 1 else '0.00454405919777219'}" ixy="${'2.70955272775281E-10' if direction == 1 else '-3.22126224775934E-08'}" ixz="${'-3.65970150008964E-08' if direction == 1 else '1.16568023397507E-07'}" iyy="${'0.00279488294550237' if direction == 1 else '0.00279503025891925'}" iyz="${'0.000100642766827339' if direction == 1 else '-0.000100665540267522'}" izz="${'0.00397878187781704' if direction == 1 else '0.00397899678091355'}" />
+      </inertial>
+      <visual>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link2.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link2.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}joint2" type="revolute">
+      <origin xyz="0 0 0.217" rpy="${'1.5708 0 3.1416' if direction == 1 else '-1.5708 0 -3.1416'}" />
+      <parent link="${prefix}link1" />
+      <child link="${prefix}link2" />
+      <axis xyz="0 0 1" />
+      <limit lower="-1.5708" upper="1.5708" effort="0" velocity="${velocity_limit if velocity_limit &gt; 0 else 0}" />
+    </joint>
+    <link name="${prefix}link3">
+      <inertial>
+        <origin xyz="${'0.000759298926002641 0.000265007714095711 0.220740627622559' if direction == 1 else '-0.000760303367884047 -0.00026464888508497 0.220741079498983'}" rpy="0 0 0" />
+        <mass value="${'1.08354131070731' if direction == 1 else '1.08357690010912'}" />
+        <inertia ixx="${'0.00381425554790231' if direction == 1 else '0.00381425826277105'}" ixy="${'2.88383188247107E-08' if direction == 1 else '3.77614319494336E-08'}" ixz="${'-4.01179405917604E-05' if direction == 1 else '4.01176934659744E-05'}" iyy="${'0.00387522521142502' if direction == 1 else '0.00387522462297008'}" iyz="${'-1.84735946821974E-05' if direction == 1 else '1.84696230945279E-05'}" izz="${'0.00101596876899777' if direction == 1 else '0.0010159715239147'}" />
+      </inertial>
+      <visual>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link3.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link3.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}joint3" type="revolute">
+      <origin xyz="0 0 0" rpy="${'1.5708 0 3.1416' if direction == 1 else '1.5708 3.1416 0'}" />
+      <parent link="${prefix}link2" />
+      <child link="${prefix}link3" />
+      <axis xyz="0 0 1" />
+      <limit lower="-6.2832" upper="6.2832" effort="0" velocity="${velocity_limit if velocity_limit &gt; 0 else 0}" />
+    </joint>
+    <link name="${prefix}link4">
+      <inertial>
+        <origin xyz="${'-0.000378108148812201 0.0222793289140397 -0.00510357191192237' if direction == 1 else '0.022279442777584 -0.000378164563205052 0.0051037195445522'}" rpy="0 0 0" />
+        <mass value="${'0.45981330927961' if direction == 1 else '0.459809973526154'}" />
+        <inertia ixx="${'0.000887582961062958' if direction == 1 else '0.000675590513012053'}" ixy="${'2.90018338428168E-05' if direction == 1 else '2.90045354826759E-05'}" ixz="${'1.36779024297275E-05' if direction == 1 else '8.28293378284155E-05'}" iyy="${'0.000675578364145031' if direction == 1 else '0.00088757747909391'}" iyz="${'-8.28244125532219E-05' if direction == 1 else '-1.36766844823507E-05'}" izz="${'0.00070615936169304' if direction == 1 else '0.000706166651911561'}" />
+      </inertial>
+      <visual>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '3.141592653589793 0.0 1.5707963267948966'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link4.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '3.141592653589793 0.0 1.5707963267948966'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link4.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}joint4" type="revolute">
+      <origin xyz="0 0 0.28493" rpy="${'1.5708 0 -3.1416' if direction == 1 else '1.5708 -1.5708 0'}" />
+      <parent link="${prefix}link3" />
+      <child link="${prefix}link4" />
+      <axis xyz="0 0 -1" />
+      <limit lower="-0.7854" upper="1.9199" effort="0" velocity="${velocity_limit if velocity_limit &gt; 0 else 0}" />
+    </joint>
+    <link name="${prefix}link5">
+      <inertial>
+        <origin xyz="${'7.86842129473289E-06 0.0113115026170863 0.158390023295994' if direction == 1 else '-7.95441706991085E-06 -0.0120892411809235 0.15361474589037'}" rpy="0 0 0" />
+        <mass value="${'0.706480315180518' if direction == 1 else '0.656423110251969'}" />
+        <inertia ixx="${'0.00136444743045368' if direction == 1 else '0.00130281248148552'}" ixy="${'-1.08183187325467E-08' if direction == 1 else '-1.37840697059591E-08'}" ixz="${'-4.76733997601485E-08' if direction == 1 else '6.1094576600415E-08'}" iyy="${'0.00133551664581169' if direction == 1 else '0.00128200628213245'}" iyz="${'-0.000331626371633609' if direction == 1 else '0.000331626312100528'}" izz="${'0.000661616855326108' if direction == 1 else '0.000599893014328714'}" />
+      </inertial>
+      <visual>
+        <origin xyz="${'0 0 0' if direction == 1 else '-1.1548436866600683e-07 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link5.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${'0 0 0' if direction == 1 else '-1.1548436866600683e-07 0.0 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link5.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}joint5" type="revolute">
+      <origin xyz="0 0 0" rpy="${'1.5708 0 3.1416' if direction == 1 else '-1.5708 3.1416 -1.5708'}" />
+      <parent link="${prefix}link4" />
+      <child link="${prefix}link5" />
+      <axis xyz="0 0 1" />
+      <limit lower="-6.2832" upper="6.2832" effort="0" velocity="${velocity_limit if velocity_limit &gt; 0 else 0}" />
+    </joint>
+    <link name="${prefix}link6">
+      <inertial>
+        <origin xyz="${'-0.00212736633703724 -0.0542271512167342 -0.017462311247786' if direction == 1 else '-0.00181623077495557 -0.0472174711374138 0.0178024438662028'}" rpy="0 0 0" />
+        <mass value="${'0.339521639368176' if direction == 1 else '0.389578890393448'}" />
+        <inertia ixx="${'0.000534919961676979' if direction == 1 else '0.000596286653937932'}" ixy="${'3.62119464011974E-06' if direction == 1 else '3.58189347573648E-06'}" ixz="${'-2.42615516887051E-06' if direction == 1 else '2.40550804412096E-06'}" iyy="${'0.000343171366728016' if direction == 1 else '0.000405269014618396'}" iyz="${'9.78991569338705E-05' if direction == 1 else '-9.79138583761936E-05'}" izz="${'0.000521803958239478' if direction == 1 else '0.000575379185763847'}" />
+      </inertial>
+      <visual>
+        <origin xyz="${'0 0 0' if direction == 1 else '0 0 0.0027264325182471756'}" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link6.glb" scale="${'1 1 1' if direction == 1 else '1 1 -1'}" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${'0 0 0' if direction == 1 else '0 0 0.0027264325182471756'}" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link6.glb" scale="${'1 1 1' if direction == 1 else '1 1 -1'}" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}joint6" type="revolute">
+      <origin xyz="${'0 0 0.221' if direction == 1 else '0 -0.0028288 0.221'}" rpy="-1.5708 0 0" />
+      <parent link="${prefix}link5" />
+      <child link="${prefix}link6" />
+      <axis xyz="0 0 1" />
+      <limit lower="-1.5708" upper="1.5708" effort="0" velocity="${velocity_limit if velocity_limit &gt; 0 else 0}" />
+    </joint>
+    <link name="${prefix}link7">
+      <inertial>
+        <origin xyz="${'-0.0485825479664562 4.85947099437556E-05 0.0194349046161049' if direction == 1 else '0.0485825123780008 -4.88243108269643E-05 0.0194431308506043'}" rpy="0 0 0" />
+        <mass value="${'0.229603236343331' if direction == 1 else '0.229602974660061'}" />
+        <inertia ixx="${'0.000279129669054158' if direction == 1 else '0.00027913798799877'}" ixy="${'-2.67665318922432E-08' if direction == 1 else '-2.79574460161449E-08'}" ixz="${'-7.84453426957117E-05' if direction == 1 else '7.84462961415371E-05'}" iyy="${'0.000305500567345813' if direction == 1 else '0.000305504263784319'}" iyz="${'-6.24065577090185E-09' if direction == 1 else '1.00205244169522E-08'}" izz="${'0.000245834155251845' if direction == 1 else '0.000245840704081743'}" />
+      </inertial>
+      <visual>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 8.259230283913744e-06'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link7.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.0 0.0 8.259230283913744e-06'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/link7.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}joint7" type="revolute">
+      <origin xyz="${'0 -0.083654 -5.116E-05' if direction == 1 else '0 -0.083654 0.0027776'}" rpy="${'1.5708 0 1.5708' if direction == 1 else '-1.5708 0 -1.5708'}" />
+      <parent link="${prefix}link6" />
+      <child link="${prefix}link7" />
+      <axis xyz="0 0 1" />
+      <limit lower="-1.5708" upper="1.5708" effort="0" velocity="${velocity_limit if velocity_limit &gt; 0 else 0}" />
+    </joint>
+    <link name="${prefix}end_link">
+      <inertial>
+        <origin xyz="${'0.00311708447946822 -0.0001359058170953 -0.00557970591127099' if direction == 1 else '-0.00300842416347996 -9.30252630752665E-05 -0.00557970606084845'}" rpy="0 0 0" />
+        <mass value="${'0.043467263278719' if direction == 1 else '0.0434672622323501'}" />
+        <inertia ixx="${'1.84428388322893E-05' if direction == 1 else '1.84428442974439E-05'}" ixy="${'-2.83665800651869E-08' if direction == 1 else '-2.84131689359934E-08'}" ixz="${'1.45223933022021E-07' if direction == 1 else '-1.45223264302353E-07'}" iyy="${'2.11932044967524E-05' if direction == 1 else '2.11932009103369E-05'}" iyz="${'-9.3996771364425E-09' if direction == 1 else '9.39876452437169E-09'}" izz="${'3.89787236564561E-05' if direction == 1 else '3.89787255007679E-05'}" />
+      </inertial>
+      <visual>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.00010866699047655291 -0.00022893957435239718 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/end_link.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </visual>
+      <collision>
+        <origin xyz="${'0 0 0' if direction == 1 else '0.00010866699047655291 -0.00022893957435239718 0.0'}" rpy="${'0 0 0' if direction == 1 else '0.0 0.0 3.141592653589793'}" />
+        <geometry>
+          <mesh filename="package://hy7_description/meshes/end_link.glb" scale="${'1 1 1' if direction == 1 else '1.0 1.0 1.0'}" />
+        </geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}end_joint" type="fixed">
+      <origin xyz="${'-0.081805 0.0002801 -0.00010867' if direction == 1 else '0.081805 -5.116E-05 0'}" rpy="${'0 -1.5708 0' if direction == 1 else '0 1.5708 0'}" />
+      <parent link="${prefix}link7" />
+      <child link="${prefix}end_link" />
+      <axis xyz="0 0 0" />
+    </joint>
+  </xacro:macro>
+</robot>

@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<robot name="hy7" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="ros2_control_hardware_type" default="mock_components"/>
+  <xacro:arg name="gazebo" default="false"/>
+  <xacro:arg name="world_base_xyz" default="0 0 0"/>
+  <xacro:arg name="world_base_rpy" default="0 0 0"/>
+  <!-- Simulation override from local CARM D3: 6.28 rad/s; not an HY7 manufacturer rating. -->
+  <xacro:arg name="simulation_velocity_limit" default="6.28"/>
+  <xacro:if value="${float('$(arg simulation_velocity_limit)') &lt;= 0}">
+    ${xacro.fatal('simulation_velocity_limit must be positive for the HY7 simulation control model.')}
+  </xacro:if>
+  <xacro:include filename="../robot.xacro"/>
+  <!-- Shared CVTE launcher treats type as topology; the single YAML is an explicit overlay. -->
+  <xacro:if value="${(arm_config == 'dual') == ('$(arg variant)' == 'single')}">
+    ${xacro.fatal('HY7 dual control uses the default variant; single control requires type:=left/right variant:=single.')}
+  </xacro:if>
+  <xacro:include filename="interfaces.xacro"/>
+  <xacro:include filename="$(find robot_common_launch)/xacro/ros2_control/simulation_hardware.xacro"/>
+  <xacro:if value="${'$(arg ros2_control_hardware_type)' not in ['mock_components', 'isaac', 'gz']}">
+    ${xacro.fatal('HY7 supports mock_components, isaac and gz only; real hardware is not integrated.')}
+  </xacro:if>
+  <xacro:if value="${'$(arg gazebo)'.lower() in ['true', '1'] and '$(arg ros2_control_hardware_type)' != 'gz'}">
+    ${xacro.fatal('gazebo:=true requires ros2_control_hardware_type:=gz.')}
+  </xacro:if>
+  <link name="world"/>
+  <joint name="world_fixed" type="fixed">
+    <parent link="world"/><child link="base_link"/>
+    <origin xyz="$(arg world_base_xyz)" rpy="$(arg world_base_rpy)"/>
+  </joint>
+  <ros2_control name="HY7_System" type="system">
+    <hardware>
+      <xacro:simulation_hardware_plugin hardware_type="$(arg ros2_control_hardware_type)"/>
+    </hardware>
+    <xacro:if value="${arm_config == 'dual'}">
+      <!-- Start with both arms hanging, matching the dual controller's home_1. -->
+      <!-- Photo-facing pose: small cyan wrist caps inward, white back covers outward. -->
+      <xacro:HY7Interfaces name="left" initial_joint2="${pi / 2}" initial_joint5="${pi}"/>
+      <xacro:HY7Interfaces name="right" initial_joint2="${-pi / 2}"/>
+    </xacro:if>
+    <xacro:unless value="${arm_config == 'dual'}"><xacro:HY7Interfaces/></xacro:unless>
+  </ros2_control>
+  <xacro:if value="$(arg gazebo)">
+    <gazebo>
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>$(find hy7_description)/config/ros2_control/${'ros2_controllers' if arm_config == 'dual' else 'single'}.yaml</parameters>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+</robot>

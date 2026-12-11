@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="HY7JointInterface" params="name initial:=0">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">${initial}</param></state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </xacro:macro>
+  <xacro:macro name="HY7Interfaces" params="name:='' initial_joint2:=0 initial_joint5:=0">
+    <xacro:property name="prefix" value="${name + '_' if name else ''}"/>
+    <xacro:HY7JointInterface name="${prefix}joint1"/>
+    <xacro:HY7JointInterface name="${prefix}joint2" initial="${initial_joint2}"/>
+    <xacro:HY7JointInterface name="${prefix}joint3"/>
+    <xacro:HY7JointInterface name="${prefix}joint4"/>
+    <xacro:HY7JointInterface name="${prefix}joint5" initial="${initial_joint5}"/>
+    <xacro:HY7JointInterface name="${prefix}joint6"/>
+    <xacro:HY7JointInterface name="${prefix}joint7"/>
+  </xacro:macro>
+</robot>

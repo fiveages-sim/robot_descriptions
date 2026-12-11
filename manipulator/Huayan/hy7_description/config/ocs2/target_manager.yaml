@@ -1,0 +1,8 @@
+/**:
+  ros__parameters:
+    # Task frames select dual or single targets; single-arm uses the left slot.
+    marker_fixed_frame: base_link
+    linear_scale: 0.005
+    angular_scale: 0.05
+    enable_vr: false
+    vr_follow_frame: base_link

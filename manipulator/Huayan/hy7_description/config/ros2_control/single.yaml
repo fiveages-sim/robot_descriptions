@@ -1,0 +1,52 @@
+# Single-arm mock/simulation configuration; joints are unprefixed.
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    enforce_command_limits: true
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    ocs2_arm_controller:
+      type: ocs2_arm_controller/Ocs2ArmController
+ocs2_arm_controller:
+  ros__parameters:
+    robot_name: hy7
+    info_file_name: single
+    update_rate: 100
+    mpc_frequency: 50
+    joints:
+    - joint1
+    - joint2
+    - joint3
+    - joint4
+    - joint5
+    - joint6
+    - joint7
+    command_interfaces:
+    - position
+    state_interfaces:
+    - position
+    recompile_libraries: false
+    check_collision_before_command: false
+    future_time_offset: 0.2
+    home_1:
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    home_duration: 3.0
+    home_interpolation_type: doubles
+    movej_interpolation_type: doubles
+    # Speeds match the public controller defaults used by CARM D3.
+    # HY7 acceleration/jerk settings remain explicit simulation choices.
+    movej_max_velocity: 2.0
+    movej_max_acceleration: 1.0
+    movej_max_jerk: 5.0
+    movel_max_linear_velocity: 0.3
+    movel_max_linear_acceleration: 0.1
+    movel_max_linear_jerk: 0.5
+    movel_max_angular_velocity: 1.0
+    movel_max_angular_acceleration: 0.6
+    movel_max_angular_jerk: 3.0

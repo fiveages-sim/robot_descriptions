@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>hy7_description</name>
+  <version>0.1.0</version>
+  <description>HY7 dual and single-arm descriptions following the CVTE package conventions.</description>
+  <maintainer email="fiveages@example.com">FiveAges</maintainer>
+  <!-- The manufacturer export declares BSD; redistribution terms need confirmation. -->
+  <license>BSD</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>joint_state_publisher_gui</exec_depend>
+  <exec_depend>joint_state_publisher</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>rmw_fastrtps_cpp</exec_depend>
+  <exec_depend>robot_common_launch</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>hardware_interface</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>ocs2_arm_controller</exec_depend>
+  <exec_depend>arms_target_manager</exec_depend>
+  <exec_depend>arms_rviz_control_plugin</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
