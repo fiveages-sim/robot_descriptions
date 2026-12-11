@@ -21,6 +21,7 @@ Use the shared visualization entry point after sourcing the workspace.
 ```bash
 ros2 launch robot_common_launch manipulator.launch.py robot:=hy7
 ```
+![HY7 dual-arm manipulator](../../.images/hy7.png)
 
 The default configuration is dual-arm (`type:=dual`), with a stand and bare end flanges.
 No gripper is included. Use `type:=left` / `type:=right` to select a single arm.
