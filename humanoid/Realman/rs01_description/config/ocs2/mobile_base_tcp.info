@@ -1,0 +1,418 @@
+; Realman RS-01 full-body WBC with a differential-drive chassis.
+; manipulatorModelType 1 = WheelBasedMobileManipulator (virtual unicycle: vx, omega).
+; Drive wheels + casters stay locked by the planning xacro
+; (chassis_joints_movable:=false) and are listed in removeJoints as a fallback so
+; they never enter the planning model. WBC publishes cmd_vel.
+;
+; Pinocchio DFS order on the planning URDF (eef_fixed_joints:=true,
+; chassis_joints_movable:=false):
+;   [body_joint1..5 | head_joint1..2 | left×7 | right×7] = 21
+; Full state = 3 (x, y, yaw) + 21 = 24
+; Full input = 2 (vx, omega) + 21 = 23
+; headInputStart = 2 + 5 = 7.
+; customJointLock / headCoupling indices are full input indices (+2 base);
+; homeJointReference.excludeJointIndices are arm-segment indices (no base offset).
+
+model_information
+{
+    manipulatorModelType    1
+
+    baseFrame               "base_footprint"
+    eeFrame                 "left_eef"
+    eeFrame1                "right_eef"
+    bodyFrame               "arm_base"
+    headFrame               "head_link_2"
+
+    removeJoints
+    {
+        [0]   "left_gripper_joint"
+        [1]   "left_left_support_joint"
+        [2]   "left_left_2_joint"
+        [3]   "left_right_2_joint"
+        [4]   "left_right_1_joint"
+        [5]   "left_right_support_joint"
+        [6]   "left_left_pad_joint"
+        [7]   "left_left_inner_joint"
+        [8]   "left_right_inner_joint"
+        [9]   "left_right_outer_joint"
+        [10]  "left_right_pad_joint"
+        [11]  "right_gripper_joint"
+        [12]  "right_left_support_joint"
+        [13]  "right_left_2_joint"
+        [14]  "right_right_2_joint"
+        [15]  "right_right_1_joint"
+        [16]  "right_right_support_joint"
+        [17]  "right_left_pad_joint"
+        [18]  "right_left_inner_joint"
+        [19]  "right_right_inner_joint"
+        [20]  "right_right_outer_joint"
+        [21]  "right_right_pad_joint"
+        [22]  "wheel_joint_R"
+        [23]  "wheel_joint_L"
+        [24]  "wheel_joint_FR1"
+        [25]  "wheel_joint_FR2"
+        [26]  "wheel_joint_FL1"
+        [27]  "wheel_joint_FL2"
+        [28]  "wheel_joint_BR1"
+        [29]  "wheel_joint_BR2"
+        [30]  "wheel_joint_BL1"
+        [31]  "wheel_joint_BL2"
+    }
+}
+
+model_settings
+{
+    usePreComputation       true
+    recompileLibraries      true
+}
+
+initialState
+{
+    base
+    {
+        wheelBasedMobileManipulator
+        {
+            (0,0)  0.0   ; x [m]
+            (1,0)  0.0   ; y [m]
+            (2,0)  0.0   ; yaw [rad]
+        }
+    }
+
+    arm
+    {
+        (0,0)   0.5      ; body_joint1
+        (1,0)  -1.0      ; body_joint2
+        (2,0)   0.5      ; body_joint3
+        (3,0)   0.0      ; body_joint4
+        (4,0)   0.0      ; body_joint5
+        (5,0)   0.0      ; head_joint1
+        (6,0)   0.0      ; head_joint2
+        (7,0)   0.0      ; left_joint1
+        (8,0)  -1.0      ; left_joint2
+        (9,0)   1.5708   ; left_joint3
+        (10,0)  1.5708   ; left_joint4
+        (11,0) -0.57     ; left_joint5
+        (12,0)  0.0      ; left_joint6
+        (13,0)  3.1415   ; left_joint7
+        (14,0)  0.0      ; right_joint1
+        (15,0)  1.0      ; right_joint2
+        (16,0) -1.5708   ; right_joint3
+        (17,0) -1.5708   ; right_joint4
+        (18,0)  0.57     ; right_joint5
+        (19,0)  0.0      ; right_joint6
+        (20,0)  0.0      ; right_joint7
+    }
+}
+
+initialModeSchedule
+{
+    eventTimes
+    {
+    }
+    modeSequence
+    {
+        [0]
+        {
+            bodyMode "HM_DUAL_RELATIVE_MOBILE_BASE"
+            headMode "HEAD_GAZE"
+        }
+    }
+}
+
+ddp
+{
+    algorithm                       SLQ
+    nThreads                        3
+    threadPriority                  50
+    maxNumIterations                1
+    minRelCost                      0.1
+    constraintTolerance             1e-3
+    displayInfo                     false
+    displayShortSummary             false
+    checkNumericalStability         false
+    debugPrintRollout               false
+    debugCaching                    false
+    AbsTolODE                       1e-5
+    RelTolODE                       1e-3
+    maxNumStepsPerSecond            100000
+    timeStep                        1e-3
+    backwardPassIntegratorType      ODE45
+    constraintPenaltyInitialValue   20.0
+    constraintPenaltyIncreaseRate   2.0
+    preComputeRiccatiTerms          true
+    useFeedbackPolicy               false
+    strategy                        LINE_SEARCH
+    lineSearch
+    {
+        minStepLength                   1e-2
+        maxStepLength                   1.0
+        hessianCorrectionStrategy       DIAGONAL_SHIFT
+        hessianCorrectionMultiple       1e-3
+    }
+}
+
+mpc
+{
+    timeHorizon                     0.4
+    solutionTimeWindow              0.2
+    coldStart                       false
+    debugPrint                      false
+    mpcDesiredFrequency             100
+    mrtDesiredFrequency             400
+}
+
+rollout
+{
+    AbsTolODE                       1e-5
+    RelTolODE                       1e-3
+    timeStep                        1e-2
+    integratorType                  ODE45
+    maxNumStepsPerSecond            100000
+    checkNumericalStability         false
+}
+
+; arm_base x in base_footprint is -0.100 m at home_1 and -0.0587 m at home_2.
+bodyRelative
+{
+    activate                        true
+    xLowerBound                     -0.20
+    xUpperBound                     0.05
+    muPosition                      5.0
+    muOrientation                   5.0
+}
+
+bodyTrackingEE
+{
+    activate                        true
+    muPosition                      5.0
+    muOrientation                   5.0
+}
+
+headTrackingEE
+{
+    activate                        true
+    muPosition                      5.0
+    muOrientation                   5.0
+}
+
+baseTrackingEE
+{
+    muPosition                      5.0
+    muOrientation                   5.0
+}
+
+headMidpointGaze
+{
+    activate                    true
+    cameraFrame                 "head_camera_link"
+    fx                          923.0
+    fy                          925.0
+    cx                          640.0
+    cy                          360.0
+    width                       1280
+    height                      720
+    horizontalDeadbandDeg       10.0
+    verticalDeadbandDeg         10.0
+    muAlignmentHorizontal       1.0
+    muAlignmentVertical         1.0
+    muFront                     1.0
+    minDepth                    0.3
+}
+
+inputCost
+{
+    R
+    {
+        base
+        {
+            wheelBasedMobileManipulator
+            {
+                scaling 1e-1
+                (0,0)   0.8     ; vx [m/s]
+                (1,1)   0.8     ; omega [rad/s]
+            }
+        }
+        arm
+        {
+            scaling 1e-3
+            (0,0)   5.0     ; body_joint1
+            (1,1)   5.0     ; body_joint2
+            (2,2)   5.0     ; body_joint3
+            (3,3)   5.0     ; body_joint4
+            (4,4)   5.0     ; body_joint5
+            (5,5)   0.1     ; head_joint1
+            (6,6)   0.1     ; head_joint2
+            (7,7)   0.5     ; left_joint1
+            (8,8)   0.5
+            (9,9)   0.5
+            (10,10) 0.5
+            (11,11) 0.1
+            (12,12) 0.1
+            (13,13) 0.1
+            (14,14) 0.5     ; right_joint1
+            (15,15) 0.5
+            (16,16) 0.5
+            (17,17) 0.5
+            (18,18) 0.1
+            (19,19) 0.1
+            (20,20) 0.1
+        }
+    }
+}
+
+endEffector
+{
+    muPosition                      10.0
+    muOrientation                   5.0
+}
+
+finalEndEffector
+{
+    muPosition                      20.0
+    muOrientation                   10.0
+}
+
+; [base(2) | body(5) | head(2) | left(7) | right(7)]
+headInputStart                          7
+
+waistLock
+{
+    activate                        true
+    numJoints                       5
+}
+
+customJointLock
+{
+    activate                        true
+    lockedJointIndices
+    {
+    }
+}
+
+headCoupling
+{
+    activate                        true
+    ; Full input indices (+2 base): body_joint5 = 6, head_joint1 = 7.
+    waistJointIndex                 6
+    headJointIndex                  7
+    alpha                           -1.0
+    lockedWaistJoints
+    {
+        [0] 2
+        [1] 3
+        [2] 4
+        [3] 5
+    }
+}
+
+homeJointReference
+{
+    activate                        true
+    activateDefault                 true
+    mu                              1e-3
+    excludeJointIndices
+    {
+    }
+}
+
+armLock
+{
+    activate                        true
+    leftNumJoints                   7
+    rightNumJoints                  7
+}
+
+bimanualCoupling
+{
+    activate                        true
+    muPosition                      10.0
+    muOrientation                   1.25
+}
+
+jointPositionLimits
+{
+    activate                        true
+    mu                              1e-3
+    delta                           1e-3
+}
+
+jointVelocityLimits
+{
+    mu                              1e-2
+    delta                           1e-3
+    lowerBound
+    {
+        base
+        {
+            wheelBasedMobileManipulator
+            {
+                (0,0)  -0.5     ; vx [m/s]
+                (1,0)  -0.5     ; omega [rad/s]
+            }
+        }
+        arm
+        {
+            (0,0)  -1.0     ; body_joint1
+            (1,0)  -1.0     ; body_joint2
+            (2,0)  -1.0     ; body_joint3
+            (3,0)  -1.0     ; body_joint4
+            (4,0)  -1.0     ; body_joint5
+            (5,0)  -1.57    ; head_joint1
+            (6,0)  -1.57    ; head_joint2
+            (7,0)  -3.14
+            (8,0)  -3.14
+            (9,0)  -3.14
+            (10,0) -3.14
+            (11,0) -3.14
+            (12,0) -3.14
+            (13,0) -3.14
+            (14,0) -3.14
+            (15,0) -3.14
+            (16,0) -3.14
+            (17,0) -3.14
+            (18,0) -3.14
+            (19,0) -3.14
+            (20,0) -3.14
+        }
+    }
+    upperBound
+    {
+        base
+        {
+            wheelBasedMobileManipulator
+            {
+                (0,0)  0.5
+                (1,0)  0.5
+            }
+        }
+        arm
+        {
+            (0,0)   1.0
+            (1,0)   1.0
+            (2,0)   1.0
+            (3,0)   1.0
+            (4,0)   1.0
+            (5,0)   1.57
+            (6,0)   1.57
+            (7,0)   3.14
+            (8,0)   3.14
+            (9,0)   3.14
+            (10,0)  3.14
+            (11,0)  3.14
+            (12,0)  3.14
+            (13,0)  3.14
+            (14,0)  3.14
+            (15,0)  3.14
+            (16,0)  3.14
+            (17,0)  3.14
+            (18,0)  3.14
+            (19,0)  3.14
+            (20,0)  3.14
+        }
+    }
+}
+
+selfCollision
+{
+    activate                        false
+}

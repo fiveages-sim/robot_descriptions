@@ -1,11 +1,10 @@
-# AIDAL 共享 ros2_control 配置（按 G2 / Luna 的 common.yaml + <eef>.yaml 约定）。
+# AIDAL 共享 ros2_control 配置。
 #
 # full_body : ocs2_wbc_controller + mobile_base_tcp.info
 #             [lift_joint | head×2 | left×7 | right×7] = 17
 # split_body: ocs2_arm_controller + fixed_base.info（升降 + 双臂）
 #
-# 夹爪控制器不在这里：它们属于具体末端，由 config/ros2_control/<eef>.yaml
-# 提供（当前只有 eg2-4c2.yaml）。type:=empty 时不加载任何夹爪控制器。
+# 夹爪控制器由 robot_common_launch EEF 模板按侧动态组合；type:=none 时不加载任何夹爪控制器。
 
 controller_manager:
   ros__parameters:
@@ -52,6 +51,15 @@ ocs2_arm_controller:
 
     robot_name: aidal
     home_duration: 2.0
+    cartesian_defaults:
+      frame_id: base_footprint
+      ik_type: AUTO
+      max_linear_velocity: 0.3
+      max_linear_acceleration: 1.0
+      max_linear_jerk: 5.0
+      max_angular_velocity: 0.5
+      max_angular_acceleration: 1.0
+      max_angular_jerk: 5.0
     home_1: [
       0.75,
       0.0, -1.8708, 1.5708, 1.5708, 0.0, 0.0, 3.1415,
@@ -101,7 +109,17 @@ ocs2_wbc_controller:
       - position
 
     robot_name: aidal
+    fsm_default_humanoid_mode: HM_DUAL_RELATIVE_MOBILE_BASE
     home_duration: 2.0
+    cartesian_defaults:
+      frame_id: arm_base
+      ik_type: AUTO
+      max_linear_velocity: 0.3
+      max_linear_acceleration: 1.0
+      max_linear_jerk: 5.0
+      max_angular_velocity: 0.5
+      max_angular_acceleration: 1.0
+      max_angular_jerk: 5.0
     home_1: [
       0.75, 0.0, 0.0,
       0.0, -1.8708, 1.5708, 1.5708, 0.0, 0.0, 3.1415,
@@ -136,3 +154,19 @@ head_joint_controller:
     home_duration: 2.0
     movej_duration: 2.0
     hold_position_threshold: 0.1
+
+left_gripper_controller:
+  ros__parameters:
+    update_rate: 50
+    joint: left_gripper_joint
+    use_effort_interface: false
+    force_feedback_ratio: 0.1
+    force_threshold: 50.0
+
+right_gripper_controller:
+  ros__parameters:
+    update_rate: 50
+    joint: right_gripper_joint
+    use_effort_interface: false
+    force_feedback_ratio: 0.1
+    force_threshold: 50.0

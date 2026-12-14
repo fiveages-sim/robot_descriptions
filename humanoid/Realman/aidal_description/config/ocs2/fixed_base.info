@@ -4,10 +4,30 @@ model_information {
   
   ; motion joints in the URDF to consider fixed
   removeJoints {
-    [0]  "head_joint1"
-    [1]  "head_joint2"
-    [2]  "left_gripper_joint"
-    [3]  "right_gripper_joint"
+    [0]   "head_joint1"
+    [1]   "head_joint2"
+    [2]   "left_gripper_joint"
+    [3]   "left_left_pad_joint"
+    [4]   "left_left_inner_joint"
+    [5]   "left_right_inner_joint"
+    [6]   "left_right_outer_joint"
+    [7]   "left_right_pad_joint"
+    [8]   "right_gripper_joint"
+    [9]   "right_left_pad_joint"
+    [10]  "right_left_inner_joint"
+    [11]  "right_right_inner_joint"
+    [12]  "right_right_outer_joint"
+    [13]  "right_right_pad_joint"
+    [14]  "left_wheel_joint"
+    [15]  "right_wheel_joint"
+    [16]  "caster_1_joint"
+    [17]  "caster_wheel_1_joint"
+    [18]  "caster_2_joint"
+    [19]  "caster_wheel_2_joint"
+    [20]  "caster_3_joint"
+    [21]  "caster_wheel_3_joint"
+    [22]  "caster_4_joint"
+    [23]  "caster_wheel_4_joint"
   }
 
   ; base frame of the robot (from URDF)
@@ -165,20 +185,20 @@ inputCost
     {
       scaling 1e-4
         (0,0)   10.0      ; lifting_joint
-        (1,0)   1.0      ; left_joint1
-        (2,0)   1.0      ; left_joint2
-        (3,0)   1.0      ; left_joint3
-        (4,0)   1.0      ; left_joint4
-        (5,0)   1.0      ; left_joint5
-        (6,0)   1.0      ; left_joint6
-        (7,0)   1.0      ; left_joint7
-        (8,0)   1.0      ; right_joint1
-        (9,0)   1.0      ; right_joint2
-        (10,0)   1.0     ; right_joint3
-        (11,0)   1.0     ; right_joint4
-        (12,0)   1.0     ; right_joint5
-        (13,0)   1.0     ; right_joint6
-        (14,0)   1.0     ; right_joint7
+        (1,1)   1.0      ; left_joint1
+        (2,2)   1.0      ; left_joint2
+        (3,3)   1.0      ; left_joint3
+        (4,4)   1.0      ; left_joint4
+        (5,5)   1.0      ; left_joint5
+        (6,6)   1.0      ; left_joint6
+        (7,7)   1.0      ; left_joint7
+        (8,8)   1.0      ; right_joint1
+        (9,9)   1.0      ; right_joint2
+        (10,10) 1.0     ; right_joint3
+        (11,11) 1.0     ; right_joint4
+        (12,12) 1.0     ; right_joint5
+        (13,13) 1.0     ; right_joint6
+        (14,14) 1.0     ; right_joint7
     }
   }
 }

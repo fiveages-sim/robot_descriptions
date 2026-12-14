@@ -1,35 +1,16 @@
 # Realman AIDAL Description
 
-This package contains the description files for Realman AIDAL (**AI Dual Arm Lift**):
-a Woosh differential-drive AGV, a prismatic lift platform, dual Realman RM75 arms and a
-2-DoF head.
+This package contains the description files for Realman AIDAL (**AI Dual Arm Lift**): a Woosh differential-drive AGV chassis, prismatic lift platform, 2-DoF head, and dual Realman RM75 arms. Default end effectors are Inspire EG2-4C2 grippers (`type:=eg2_4c2`), composed via `robot_common_launch` EEF templates (`type:=none` for bare flanges).
 
-<details>
-<summary>Topology, EEF &amp; WBC</summary>
+WBC uses `config/ocs2/mobile_base_tcp.info` (`manipulatorModelType 1`, 17 DOF, Pinocchio order `lift_joint | head_joint1..2 | left×7 | right×7`) with a virtual differential base (`vx`, `omega`) on `base_footprint`. Default mode is body vertical on a mobile base with head gaze (`HM_DUAL_RELATIVE_MOBILE_BASE`, `HEAD_GAZE` on `camera_link`). Chassis wheels and casters stay fixed (`chassis_joints_movable:=false`); split-body uses `config/ocs2/fixed_base.info` (`lift_joint | left×7 | right×7`, 15 DOF).
 
-- **Topology**: full wheeled platform — Woosh AGV + lift platform + head + dual RM75
-  (no leg joints). `base_link` is the CAD frame; `base_footprint` is the ROS frame
-  (`base_link` sits +90° yaw / +0.238 m above it).
-- **EEF**: Inspire **EG2-4C2** on both wrists, **default** (`type:=eg2_4c2`).
-  `type:=empty` leaves the bare flange. The Isaac asset keeps the gripper selected inside
-  the arm payload (`RM75_Left.Right.EE = EG2_4C2`), so the in-process CM receives
-  `type=eg2_4c2` and loads `config/ros2_control/eg2_4c2.yaml`.
-- **WBC**: `config/ocs2/mobile_base_tcp.info` (`manipulatorModelType 1`, 17 DOF;
-  Pinocchio order `lift_joint | head_joint1 | head_joint2 | left×7 | right×7`) with a
-  virtual differential base; default mode `HM_DUAL_RELATIVE_MOBILE_BASE`.
-- **Split-body**: `config/ocs2/fixed_base.info` (lift + dual arms, 15 DOF).
-- **Chassis**: `left_wheel_joint` / `right_wheel_joint` differential graph,
-  `wheelDistance 0.366` / `wheelRadius 0.085`. `world→odom` is latched at Play and
-  `odom→base_footprint` is the relative displacement from Play.
-
-</details>
+![Realman AIDAL](../../.images/realman_aidal.png)
 
 ## 1. Build
 
 ```bash
 cd ~/ros2_ws
 colcon build --packages-up-to aidal_description --symlink-install
-source ~/ros2_ws/install/setup.bash
 ```
 
 ## 2. Visualize
@@ -39,13 +20,12 @@ source ~/ros2_ws/install/setup.bash
 ros2 launch robot_common_launch manipulator.launch.py robot:=aidal
 ```
 
-![Realman AIDAL](../../.images/realman_aidal.png)
-
 | Argument | Description |
 |----------|-------------|
-| `type:=eg2_4c2` | Inspire EG2-4C2 on both wrists (**default**) |
-| `type:=empty` | Bare flange, no gripper |
-| `type:=eg2-4c2` | Accepted spelling; the xacro normalizes `-` / `_` / upper case |
+| `type:=eg2_4c2` | Inspire EG2-4C2 grippers on both arms (**default**, also accepts `eg2-4c2` / `EG2-4C2`) |
+| `type:=none` | Bare flanges (`left_eef` / `right_eef`) without grippers |
+| `left_type:=` / `right_type:=` | Mixed end effectors per side (omit `type:=`), e.g. `left_type:=eg2_4c2 right_type:=none` |
+| `chassis_joints_movable:=true` | Unlock chassis drive wheel and caster joints |
 
 ### Component
 
@@ -82,7 +62,16 @@ source ~/ros2_ws/install/setup.bash
 ros2 launch ocs2_arm_controller full_body.launch.py robot:=aidal hardware:=isaac
 ```
 
-## 4. Navigation (Isaac Sim ground-truth odom)
+* Official OCS2 mobile manipulator
+
+```bash
+source ~/ros2_ws/install/setup.bash
+ros2 launch robot_common_launch manipulator_ocs2.launch.py robot_name:=aidal
+```
+
+End-effector arguments from the visualize table apply to these launches as well (add `enable_gripper:=false` to omit tool controllers, or `hardware:=gz` for Gazebo).
+
+## 4. Isaac Navigation
 
 ```bash
 source ~/ros2_ws/install/setup.bash

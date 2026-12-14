@@ -1,33 +1,71 @@
 <?xml version="1.0"?>
 <robot name="Realman_RS01" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <xacro:arg name="type" default="AG2F120S"/>
-  <xacro:arg name="joints_movable" default="false"/>
+  <xacro:arg name="type" default="ag2f120s"/>
+  <xacro:arg name="left_type" default=""/>
+  <xacro:arg name="right_type" default=""/>
+  <xacro:arg name="chassis_joints_movable" default="false"/>
+  <xacro:arg name="joints_movable" default=""/>
+  <xacro:arg name="topology" default="full"/>
+  <xacro:arg name="collider" default="simple"/>
   <xacro:property name="PI" value="3.1415926535897931"/>
 
+  <xacro:property name="joints_movable_arg" value="$(arg joints_movable)"/>
+  <xacro:property name="effective_chassis_movable" value="${joints_movable_arg if joints_movable_arg != '' else '$(arg chassis_joints_movable)'}"/>
+
   <xacro:property name="type_arg" value="$(arg type)"/>
-  <xacro:property name="selected_gripper_type" value="AG2F120S"/>
-  <xacro:if value="${type_arg == 'empty'}">
-    <xacro:property name="selected_gripper_type" value="EMPTY"/>
-  </xacro:if>
-  <xacro:if value="${type_arg == 'eg2-4c2'}">
-    <xacro:property name="selected_gripper_type" value="EG2-4C2"/>
-  </xacro:if>
+  <xacro:property name="left_type_arg" value="$(arg left_type)"/>
+  <xacro:property name="right_type_arg" value="$(arg right_type)"/>
+  <xacro:property name="effective_left_arg" value="${left_type_arg if left_type_arg != '' else type_arg}"/>
+  <xacro:property name="effective_right_arg" value="${right_type_arg if right_type_arg != '' else type_arg}"/>
+  <xacro:property name="left_norm" value="${str(effective_left_arg).strip().lower().replace('_', '-')}"/>
+  <xacro:property name="right_norm" value="${str(effective_right_arg).strip().lower().replace('_', '-')}"/>
 
-  <xacro:include filename="$(find rs01_description)/xacro/components/chassis.xacro"/>
-  <xacro:rs01_chassis joints_movable="$(arg joints_movable)"/>
-
-  <xacro:include filename="$(find rs01_description)/xacro/components/body.xacro"/>
-  <xacro:rs01_body/>
-
-  <xacro:include filename="$(find rm75_description)/xacro/arm.xacro"/>
-  <xacro:rm75 name="left" use_base_link="false" ee_type="fb_camera"/>
-  <xacro:rm75 name="right" use_base_link="false" ee_type="fb_camera"/>
+  <xacro:property name="selected_left_gripper_type"
+                  value="${'AG2F120S' if left_norm in ('', 'ag2f120s') else ('EG2-4C2' if left_norm == 'eg2-4c2' else 'EMPTY')}"/>
+  <xacro:property name="selected_right_gripper_type"
+                  value="${'AG2F120S' if right_norm in ('', 'ag2f120s') else ('EG2-4C2' if right_norm == 'eg2-4c2' else 'EMPTY')}"/>
 
   <xacro:include filename="$(find rs01_description)/xacro/ee.xacro"/>
-  <xacro:rs01_ee type="${selected_gripper_type}"/>
+  <xacro:include filename="$(find rm75_description)/xacro/arm.xacro"/>
 
-  <!-- Mount RM75 arms onto RS-01 shoulder bases (from MuJoCo R/L_Link_0 -> Link_1 offset) -->
+  <xacro:property name="topology_mode" value="$(arg topology)"/>
+
+  <xacro:if value="${topology_mode == 'dual'}">
+    <link name="arm_base"/>
+    <link name="torso_link"/>
+    <joint name="arm_base_to_torso" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 ${PI/2}"/>
+      <parent link="arm_base"/>
+      <child link="torso_link"/>
+    </joint>
+    <link name="right_base_link"/>
+    <joint name="right_arm_mount" type="fixed">
+      <origin rpy="0 ${PI/2} ${PI}"/>
+      <parent link="torso_link"/>
+      <child link="right_base_link"/>
+    </joint>
+    <link name="left_base_link"/>
+    <joint name="left_arm_mount" type="fixed">
+      <origin rpy="-${PI} -${PI/2} 0"/>
+      <parent link="torso_link"/>
+      <child link="left_base_link"/>
+    </joint>
+  </xacro:if>
+
+  <xacro:unless value="${topology_mode == 'dual'}">
+    <xacro:include filename="$(find rs01_description)/xacro/components/chassis.xacro"/>
+    <xacro:rs01_chassis joints_movable="${effective_chassis_movable}"/>
+
+    <xacro:include filename="$(find rs01_description)/xacro/components/body.xacro"/>
+    <xacro:rs01_body/>
+  </xacro:unless>
+
+  <xacro:rm75 name="left" use_base_link="false" ee_type="fb_camera"/>
+  <xacro:rm75 name="right" use_base_link="false" ee_type="fb_camera"/>
+  <xacro:rs01_ee left_type="${selected_left_gripper_type}" right_type="${selected_right_gripper_type}"/>
+
+  <!-- Mount RM75 arms onto RS-01 shoulder bases -->
   <joint name="left_arm_root_joint" type="fixed">
     <origin xyz="0 0 0.191" rpy="-${PI/2} 0 0"/>
     <parent link="left_base_link"/>

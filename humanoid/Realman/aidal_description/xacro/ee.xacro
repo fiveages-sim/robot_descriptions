@@ -2,29 +2,27 @@
 <robot name="aidal_ee" xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:property name="PI" value="3.1415926535897931"/>
   <xacro:include filename="$(find inspire_description)/xacro/EG2-4C2.xacro"/>
-  <xacro:macro name="aidal_ee" params="type:='EG2-4C2'">
-    <xacro:property name="gripper_type_norm" value="${str(type).upper()}"/>
+  <xacro:macro name="aidal_ee" params="type:='EG2-4C2' left_type:='' right_type:=''">
+    <xacro:property name="left_norm" value="${str(left_type if str(left_type) != '' else type).strip().upper().replace('_', '-')}"/>
+    <xacro:property name="right_norm" value="${str(right_type if str(right_type) != '' else type).strip().upper().replace('_', '-')}"/>
 
-    <xacro:if value="${gripper_type_norm == 'EMPTY'}">
-      <link name="left_eef"/>
-      <link name="right_eef"/>
-      <joint name="left_ee_fix" type="fixed">
-        <parent link="left_ee"/>
-        <child link="left_eef"/>
-      </joint>
-      <joint name="right_ee_fix" type="fixed">
-        <parent link="right_ee"/>
-        <child link="right_eef"/>
-      </joint>
-    </xacro:if>
-
-    <xacro:if value="${gripper_type_norm == 'EG2-4C2'}">
+    <xacro:if value="${left_norm == 'EG2-4C2'}">
       <xacro:Gripper name="left"/>
       <joint name="left_gripper_fix" type="fixed">
         <parent link="left_ee"/>
         <child link="left_gripper_base"/>
         <origin xyz="0 0 0.004" rpy="0 0 ${PI/2}"/>
       </joint>
+    </xacro:if>
+    <xacro:unless value="${left_norm == 'EG2-4C2'}">
+      <link name="left_eef"/>
+      <joint name="left_ee_fix" type="fixed">
+        <parent link="left_ee"/>
+        <child link="left_eef"/>
+      </joint>
+    </xacro:unless>
+
+    <xacro:if value="${right_norm == 'EG2-4C2'}">
       <xacro:Gripper name="right"/>
       <joint name="right_gripper_fix" type="fixed">
         <parent link="right_ee"/>
@@ -32,6 +30,12 @@
         <origin xyz="0 0 0.004" rpy="0 0 ${PI/2}"/>
       </joint>
     </xacro:if>
-    <!-- type='empty' 时不加载任何夹爪 -->
+    <xacro:unless value="${right_norm == 'EG2-4C2'}">
+      <link name="right_eef"/>
+      <joint name="right_ee_fix" type="fixed">
+        <parent link="right_ee"/>
+        <child link="right_eef"/>
+      </joint>
+    </xacro:unless>
   </xacro:macro>
 </robot>

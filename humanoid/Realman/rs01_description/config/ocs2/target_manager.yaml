@@ -1,0 +1,16 @@
+/**:
+  ros__parameters:
+    linear_scale: 0.3
+    angular_scale: 0.5
+    enable_vr: true
+
+    # full_body + mobile (modelType 1, differential chassis): full_body.launch.py
+    # overrides marker_fixed_frame / control_base_frame to world because OCS2 EE
+    # targets are world-framed. Keep vr_follow_frame on base_footprint so VR stays
+    # chassis-relative before conversion.
+    marker_fixed_frame: base_footprint
+    vr_follow_frame: base_footprint
+    enable_wbc_head_tracking_marker: false
+
+    head_link_name: "head_link_2"
+    reference_link: "head_link_2"

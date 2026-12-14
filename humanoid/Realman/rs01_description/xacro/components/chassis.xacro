@@ -15,6 +15,13 @@
       <xacro:property name="wheel_joint_type" value="fixed"/>
     </xacro:unless>
 
+    <link name="base_footprint"/>
+    <joint name="base_footprint_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="base_footprint"/>
+      <child link="base_link"/>
+    </joint>
+
     <link name="base_link">
       <xacro:rs01_inertial mass="45" ixx="1.37392" iyy="1.08364" izz="0.687662"
                            origin_xyz="-0.000546 -0.000738 0.046"/>

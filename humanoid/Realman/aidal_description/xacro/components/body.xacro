@@ -175,6 +175,14 @@
       </geometry>
     </visual>
   </link>
+
+  <!-- ROS X-forward Z-up torso frame (platform_base_link is +90 deg yaw) -->
+  <link name="arm_base"/>
+  <joint name="arm_base_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 -${PI/2}"/>
+    <parent link="platform_base_link"/>
+    <child link="arm_base"/>
+  </joint>
 </robot>
 
 

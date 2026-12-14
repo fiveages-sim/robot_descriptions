@@ -1,9 +1,4 @@
-# 类型无关的默认入口（type:=empty 或未指定 eef 时生效）。
-#
-# 基座配置在 common.yaml，末端配置在 <eef>.yaml（例如 eg2-4c2.yaml）。
-# robot_common_launch 加载顺序：
-#   type 为空   -> common.yaml + ros2_controllers.yaml
-#   type=eg2-4c2 -> common.yaml + eg2-4c2.yaml
-#
-# 这里只放与末端无关、且需要覆盖 common.yaml 的少量参数；目前没有。
+# Type-agnostic overlay (merged on top of common.yaml).
+# Base/arm/head controllers come from common.yaml; gripper controllers are
+# composed per side via robot_common_launch EEF templates (type:=none omits them).
 {}

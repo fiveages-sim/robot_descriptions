@@ -1,10 +1,13 @@
 <?xml version="1.0"?>
 <robot name="RealMan_AIDAL" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <!-- 与 xacro/robot.xacro 保持一致：默认 EG2-4C2，支持大小写/下划线写法。 -->
+  <!-- Align defaults with xacro/robot.xacro: Inspire EG2-4C2 on both wrists. -->
   <xacro:arg name="type" default="eg2_4c2"/>
+  <xacro:arg name="left_type" default=""/>
+  <xacro:arg name="right_type" default=""/>
   <xacro:arg name="ros2_control_hardware_type" default="mock_components"/>
-  <xacro:arg name="joints_movable" default="false"/>
+  <xacro:arg name="chassis_joints_movable" default="false"/>
+  <xacro:arg name="joints_movable" default=""/>
 
   <xacro:include filename="$(find aidal_description)/xacro/robot.xacro"/>
   <xacro:include filename="$(find aidal_description)/xacro/ros2_control/body.xacro"/>
@@ -13,8 +16,6 @@
   <xacro:include filename="$(find robot_common_launch)/xacro/ros2_control/simulation_hardware.xacro"/>
 
   <ros2_control name="aidal_system" type="system">
-    <!-- gz | mock_components | isaac | isaac_sim | motrix_sim
-         Isaac 进程内 CM 用 isaac_sim → isaacsim_ros2_control/IsaacSimSystem。 -->
     <hardware>
       <xacro:simulation_hardware_plugin hardware_type="$(arg ros2_control_hardware_type)"/>
     </hardware>
@@ -23,8 +24,10 @@
     <xacro:rm65_interfaces name="left" enable_joint3="true"/>
     <xacro:rm65_interfaces name="right" enable_joint3="true"/>
 
-    <xacro:if value="${selected_gripper_type == 'EG2-4C2'}">
+    <xacro:if value="${selected_left_gripper_type == 'EG2-4C2'}">
       <xacro:eg2_4c2_interfaces name="left"/>
+    </xacro:if>
+    <xacro:if value="${selected_right_gripper_type == 'EG2-4C2'}">
       <xacro:eg2_4c2_interfaces name="right"/>
     </xacro:if>
   </ros2_control>
