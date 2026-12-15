@@ -1,9 +1,9 @@
 ; RobotEra L7 — upper body WBC (ocs2_wbc_controller / full_body.launch.py)
 ; =============================================================================
-; Fixed base. State / input (19): [waist×3 | left×7 | neck×2 | right×7]
+; Fixed base. State / input (19): [waist×3 | left×7 | right×7 | neck×2]
 ; Default UI: 自由 (HM_DUAL_BODY_FREE) + 注视 (HEAD_GAZE)
-; Pinocchio DFS (name-order siblings under torso_base_link):
-;   left_* then neck_* then right_* → headInputStart 10
+; Pinocchio DFS (arm_base precedes neck_yaw_joint under torso_base_link):
+;   left_* then right_* then neck_* → headInputStart 17
 
 model_information
 {
@@ -40,15 +40,15 @@ initialState
         (7,0)   0.0     ; left_elbow_yaw_joint
         (8,0)   0.0     ; left_wrist_pitch_joint
         (9,0)   0.0     ; left_wrist_roll_joint
-        (10,0)  0.0     ; neck_yaw_joint
-        (11,0)  0.0     ; neck_pitch_joint
-        (12,0)  0.0     ; right_shoulder_pitch_joint
-        (13,0) -0.3     ; right_shoulder_roll_joint
-        (14,0)  0.0     ; right_arm_yaw_joint
-        (15,0) -0.5     ; right_elbow_pitch_joint
-        (16,0)  0.0     ; right_elbow_yaw_joint
-        (17,0)  0.0     ; right_wrist_pitch_joint
-        (18,0)  0.0     ; right_wrist_roll_joint
+        (10,0)  0.0     ; right_shoulder_pitch_joint
+        (11,0) -0.3     ; right_shoulder_roll_joint
+        (12,0)  0.0     ; right_arm_yaw_joint
+        (13,0) -0.5     ; right_elbow_pitch_joint
+        (14,0)  0.0     ; right_elbow_yaw_joint
+        (15,0)  0.0     ; right_wrist_pitch_joint
+        (16,0)  0.0     ; right_wrist_roll_joint
+        (17,0)  0.0     ; neck_yaw_joint
+        (18,0)  0.0     ; neck_pitch_joint
     }
 }
 
@@ -153,15 +153,15 @@ inputCost
             (7,7)   0.1     ; left_elbow_yaw
             (8,8)   0.1     ; left_wrist_pitch
             (9,9)   0.1     ; left_wrist_roll
-            (10,10) 0.1     ; neck_yaw
-            (11,11) 0.1     ; neck_pitch
-            (12,12) 0.5     ; right_shoulder_pitch
-            (13,13) 0.5     ; right_shoulder_roll
-            (14,14) 0.5     ; right_arm_yaw
-            (15,15) 0.5     ; right_elbow_pitch
-            (16,16) 0.1     ; right_elbow_yaw
-            (17,17) 0.1     ; right_wrist_pitch
-            (18,18) 0.1     ; right_wrist_roll
+            (10,10) 0.5     ; right_shoulder_pitch
+            (11,11) 0.5     ; right_shoulder_roll
+            (12,12) 0.5     ; right_arm_yaw
+            (13,13) 0.5     ; right_elbow_pitch
+            (14,14) 0.1     ; right_elbow_yaw
+            (15,15) 0.1     ; right_wrist_pitch
+            (16,16) 0.1     ; right_wrist_roll
+            (17,17) 0.1     ; neck_yaw
+            (18,18) 0.1     ; neck_pitch
         }
     }
 }
@@ -193,8 +193,8 @@ bimanualCoupling
     muOrientation                   1.25
 }
 
-; Layout: [waist(3) | left(7) | neck(2) | right(7)] → head starts at 10
-headInputStart                          10
+; Layout: [waist(3) | left(7) | right(7) | neck(2)] → head starts at 17
+headInputStart                          17
 
 waistLock
 {
@@ -206,7 +206,7 @@ headCoupling
 {
     activate                        true
     waistJointIndex                 0
-    headJointIndex                  10
+    headJointIndex                  17
     alpha                           1.0
     lockedWaistJoints
     {
@@ -257,15 +257,15 @@ jointVelocityLimits
             (7,0)      -4.19    ; left_elbow_yaw
             (8,0)      -4.19    ; left_wrist_pitch
             (9,0)      -4.19    ; left_wrist_roll
-            (10,0)     -1.0     ; neck_yaw
-            (11,0)     -1.0     ; neck_pitch
-            (12,0)     -4.19    ; right_shoulder_pitch
-            (13,0)     -4.19    ; right_shoulder_roll
-            (14,0)     -4.19    ; right_arm_yaw
-            (15,0)     -4.19    ; right_elbow_pitch
-            (16,0)     -4.19    ; right_elbow_yaw
-            (17,0)     -4.19    ; right_wrist_pitch
-            (18,0)     -4.19    ; right_wrist_roll
+            (10,0)     -4.19    ; right_shoulder_pitch
+            (11,0)     -4.19    ; right_shoulder_roll
+            (12,0)     -4.19    ; right_arm_yaw
+            (13,0)     -4.19    ; right_elbow_pitch
+            (14,0)     -4.19    ; right_elbow_yaw
+            (15,0)     -4.19    ; right_wrist_pitch
+            (16,0)     -4.19    ; right_wrist_roll
+            (17,0)     -1.0     ; neck_yaw
+            (18,0)     -1.0     ; neck_pitch
         }
     }
 
@@ -283,15 +283,15 @@ jointVelocityLimits
             (7,0)      4.19
             (8,0)      4.19
             (9,0)      4.19
-            (10,0)     1.0
-            (11,0)     1.0
+            (10,0)     4.19
+            (11,0)     4.19
             (12,0)     4.19
             (13,0)     4.19
             (14,0)     4.19
             (15,0)     4.19
             (16,0)     4.19
-            (17,0)     4.19
-            (18,0)     4.19
+            (17,0)     1.0
+            (18,0)     1.0
         }
     }
 }

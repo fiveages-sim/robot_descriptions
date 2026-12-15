@@ -1,7 +1,7 @@
 # RobotEra L7 — Upper-body WBC (ocs2_wbc_controller / full_body.launch.py)
 # + split_body head/body controllers (declared here; only spawned by split_body).
 # Default mode: 自由 (HM_DUAL_BODY_FREE) + 注视 (HEAD_GAZE)
-# Pinocchio DFS: [waist×3 | left×7 | neck×2 | right×7] (neck before right by name order)
+# Pinocchio DFS: [waist×3 | left×7 | right×7 | neck×2] (arm_base before neck under torso_base_link)
 
 controller_manager:
   ros__parameters:
@@ -77,7 +77,7 @@ ocs2_wbc_controller:
     fsm_default_humanoid_mode: HM_DUAL_BODY_FREE
     fsm_default_head_mode: HEAD_GAZE
 
-    # Must match Pinocchio: waist×3 | left×7 | neck×2 | right×7
+    # Must match Pinocchio: waist×3 | left×7 | right×7 | neck×2
     joints:
       - waist_yaw_joint
       - waist_roll_joint
@@ -89,8 +89,6 @@ ocs2_wbc_controller:
       - left_elbow_yaw_joint
       - left_wrist_pitch_joint
       - left_wrist_roll_joint
-      - neck_yaw_joint
-      - neck_pitch_joint
       - right_shoulder_pitch_joint
       - right_shoulder_roll_joint
       - right_arm_yaw_joint
@@ -98,6 +96,8 @@ ocs2_wbc_controller:
       - right_elbow_yaw_joint
       - right_wrist_pitch_joint
       - right_wrist_roll_joint
+      - neck_yaw_joint
+      - neck_pitch_joint
 
     # JointControlPanel / MOVEJ 分体话题划分（优先于名字启发式）
     body_joints:
@@ -133,17 +133,17 @@ ocs2_wbc_controller:
       max_angular_acceleration: 1.0
       max_angular_jerk: 5.0
 
-    # [waist×3 | left×7 | neck×2 | right×7]
+    # [waist×3 | left×7 | right×7 | neck×2]
     home_1: [
       0.0, 0.0, 0.0,
       0.0, 0.0, 0.0, -1.5, 0.0, 0.0, 0.0,
-      0.0, 0.0,
-      0.0, -0.0, 0.0, -1.5, 0.0, 0.0, 0.0]
+      0.0, -0.0, 0.0, -1.5, 0.0, 0.0, 0.0,
+      0.0, 0.0]
     home_2: [
       0.0, 0.0, 0.0,
       0.0, 0.5, 0.0, -1.0, 0.0, 0.0, 0.0,
-      0.0, 0.0,
-      0.0, -0.5, 0.0, -1.0, 0.0, 0.0, 0.0]
+      0.0, -0.5, 0.0, -1.0, 0.0, 0.0, 0.0,
+      0.0, 0.0]
 
 # Split-body teleop / MOVEJ (not spawned by full_body when WBC owns neck)
 head_joint_controller:
