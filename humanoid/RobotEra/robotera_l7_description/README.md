@@ -4,6 +4,8 @@ This package contains the description files for RobotEra L7 humanoid. The origin
 
 Default topology is upper body + waist (`variant:=upper`); use `variant:=full` for legs. WBC uses `config/ocs2/fixed_base_tcp.info` (19 DOF, Pinocchio order waist×3 | left×7 | neck×2 | right×7). Default mode: body free + head gaze.
 
+![L7](../.images/roboteraL7.png)
+
 ## 1. Build
 
 ```bash
